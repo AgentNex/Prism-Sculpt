@@ -2,15 +2,19 @@
 
 PrismSculpt is a Bedrock-native, mobile-first creative-building and color-intelligence add-on for Minecraft Bedrock Edition, developed on Android/Termux without requiring a desktop. Its workflow goals are inspired by Java Axiom, but it is an independent implementation within the supported Bedrock Add-On sandbox; it does not copy Axiom code, assets, or branding and does not claim parity with unsupported Java/desktop capabilities. All custom identifiers use the `prismsculpt:` namespace prefix; the packs are `PrismSculpt_BP` and `PrismSculpt_RP`, and the combined artifact is `dist/PrismSculpt.mcaddon`.
 
-## Phase 1 status (honest)
+## Phase 2 status (honest)
 
 - **Public repository:** https://github.com/AgentNex/Prism-Sculpt (`origin`; GitHub slug for "Prism Sculpt"). After every authorized phase, generated/changed code and docs are pushed there and CI/CD runs through GitHub Actions when the workflow exists. The developer-provided master prompt/workflow guide is not committed.
-- **Current phase:** Phase 1 (Wave 1) - **COMPLETE** on branch `phase-1` (also pushed to `main`); Phase 2 is **not authorized** and awaits an explicit developer `CONTINUE`.
-- **Phase 1 scope:** repository scaffold, type-safe TypeScript/esbuild compiler path, deterministic Python pack builder, local Node/Python test harnesses, and the GitHub Actions/BDS CI foundation. The 2026-12-27 architecture amendment (runtime block discovery/self-expanding registry separate from verified colour data) is synced into docs/state only; its implementation is not part of Phase 1.
-- **What Phase 1 ships:** a scaffold plus a **minimal preview add-on only**. There are **no editing tools yet** — no player-facing tools, custom items, forms/menus, brushes, clipboard, runtime block registry/catalogue, or palette features. The preview behavior pack only logs a single startup marker, `PrismSculpt: initialized phase=1 preview`, once at world start.
-- **Not a release:** `python3 build_pack.py` defaults to `--mode preview`; `--mode release` fails clearly in Phase 1 because palette/release requirements are not configured yet.
-- **Current task status:** Phase 1 Tasks 1-4 are **DONE**. Local Node/Python tests and the deterministic preview build passed; `dist/PrismSculpt.mcaddon` was built (13386 bytes, SHA-256 `430104a0e8bcb1262cd5fccef0d5e91135aea696624d0b2949fad2acab041d61`). Always trust `.agent-state/PROGRESS.md`, `.agent-state/TEST_RESULTS.md`, and `.agent-state/HANDOFF.md` for exact live status and evidence.
-- **CI:** `.github/workflows/bedrock-ci.yml` exists and the observed GitHub Actions run `Bedrock CI` passed on `phase-1` for commit `500a0a6` ([run 52061685860](https://github.com/AgentNex/Prism-Sculpt/actions/runs/52061685860)) and on `main` ([run 52061685152](https://github.com/AgentNex/Prism-Sculpt/actions/runs/52061685152)), including the headless BDS `1.26.71.1` smoke test and PrismSculpt boot-marker check. See `.agent-state/TEST_RESULTS.md` for the full CI history and earlier failed-run fixes.
+- **Current phase:** Phase 2 (Wave 2) - **COMPLETE** on branch `phase-2` (also pushed to `main`); Phase 3 is **not authorized** and awaits an explicit developer `CONTINUE`.
+- **What Phase 2 ships (preview only):**
+  - A minimal **stick-triggered touch menu** (`minecraft:stick` item use / interact with block) with seven actions: set Pos1, set Pos2, fill the current selection with `minecraft:stone` (test edit, up to 512 blocks), Undo, Redo, Discovery status, and Close.
+  - Distance-locked raycast selection (default 8 blocks, integer 1-16), pure bounds/chunk slicing, a bounded generator job queue, conservative safety guards, and a transaction engine that saves Bedrock memory-structure snapshots before edits, rolls back on failure/cancel, and supports boundedly scheduled undo/redo.
+  - A pure runtime block registry/discovery foundation: verified stable `BlockTypes.getAll()`/`BlockTypes.get()` enumeration behind `src/adapter/bedrockApi.ts` feeds incremental, non-blocking discovery in a deferred generator job. Newly discovered blocks are registered at runtime with orthogonal status fields and remain `color_unverified`; the boot marker is `PrismSculpt: initialized phase=2 preview`.
+  - No palette data, no verified colour records, no colour picker/gradient/HSV/dithering/similarity/AO features, no builder tools/brushes/clipboard, and no registry-backed catalogue UI yet. The discovery status text explicitly notes the non-colour preview and `color_unverified` count.
+- **Not a release:** `python3 build_pack.py` defaults to `--mode preview`; `--mode release` fails clearly because verified palette/release requirements are not configured until Phase 3.
+- **Current task status:** Phase 2 Tasks 5-13 are **DONE**, including a fresh whole-branch review (3 Important findings fixed with TDD regression tests; Minor findings deferred and listed in `.agent-state/PROGRESS.md`). Local gate: 137 Node tests pass, 120 Python tests pass, deterministic preview build `dist/PrismSculpt.mcaddon` (44780 bytes, SHA-256 `5b49b00c0577d55cbec228174d46a7733f202982e3ad09c76f063be77a4e3e62`). Always trust `.agent-state/PROGRESS.md`, `.agent-state/TEST_RESULTS.md`, and `.agent-state/HANDOFF.md` for exact live status and evidence.
+- **CI:** `.github/workflows/bedrock-ci.yml` runs typecheck, Node/Python tests, deterministic preview build, and headless BDS `1.26.71.1` smoke. Recorded phase-2 CI evidence is maintained in `.agent-state/TEST_RESULTS.md` after observed runs; Phase 1 runs `52061685860` (`phase-1`) and `52061685152` (`main`) passed previously.
+- **Checkpoint 1 (manual Android playtest):** **PENDING** — awaiting the developer's explicit playtest report using the card in `.agent-state/PLAYTESTS.md`; never marked passed by automated tests.
 
 ## Target and stable-only policy
 
@@ -19,7 +23,7 @@ PrismSculpt is a Bedrock-native, mobile-first creative-building and color-intell
 - `min_engine_version`: `[1, 21, 90]`; manifest `format_version`: `2`.
 - No beta/preview/rc APIs, no experimental world toggles, no `@minecraft/debug-utilities`, and no runtime network calls or companion services. Everything runs inside Minecraft Bedrock after import.
 - The add-on only uses capabilities verified in the pinned stable declarations; see `docs/API_COMPATIBILITY.md`.
-- Architecture amendment (future phases, not implemented in Phase 1): PrismSculpt is designed to discover and register newly available block types at runtime via verified stable `BlockTypes.getAll()`/`BlockTypes.get()` and safe verified metadata/capability probes, without a rebuild for every Minecraft content update. The runtime block registry is separate from the immutable compiled verified colour database: registered/discovered blocks are not automatically colour-verified and colour-critical features use verified measurements only. Pinned `BlockType` exposes only `id`; no remote colour-data delivery or unsupported discovery API is claimed or implemented. See `docs/ARCHITECTURE.md`, `docs/DATA_SCHEMAS.md`, and `docs/TESTING.md`.
+- Runtime block discovery/registry is separate from the immutable compiled verified colour database (Phase 3). Discovered/registered blocks are not automatically colour-verified; `color_unverified` blocks are excluded from colour-critical features by default. Pinned `BlockType` exposes only `id`; no metadata/capability/colour inference is made from block IDs or names, and no remote colour-data delivery is implemented or claimed.
 
 ## Termux prerequisites and setup
 
@@ -32,7 +36,7 @@ pkg install nodejs-lts python git
 termux-setup-storage   # grants access to shared storage (/sdcard) for exporting the .mcaddon
 ```
 
-Requirements: Node.js LTS with npm (project engines `>=24`), Python 3, Git. Preflight environment observed on 2026-12-27 (not a test result): git 2.56.1, Node v24.22.3, npm 12.2.3, Python 3.14.10, pytest 9.0.2 initially observed and locally upgraded to the project pin `pytest==9.2.0`, gh 2.106.0 authenticated as `AgentNex`; after explicit developer approval the public remote `origin` -> `https://github.com/AgentNex/Prism-Sculpt.git` is configured.
+Requirements: Node.js LTS with npm (project engines `>=24`), Python 3, Git. Preflight environment observed on 2026-12-27 (not a test result): git 2.56.1, Node v24.22.3, npm 12.2.3, Python 3.14.10, pytest 9.2.0, gh 2.106.0 authenticated as `AgentNex`; public remote `origin` -> `https://github.com/AgentNex/Prism-Sculpt.git`.
 
 ## Build and test commands (exact)
 
@@ -51,7 +55,7 @@ git diff --check                            # whitespace/conflict check before c
 
 Aliases defined by `package.json`: `npm test` and `npm run test:node` run `npm run build:test && node --test`; `npm run build` runs `python3 build_pack.py`.
 
-`python3 build_pack.py --mode preview` is equivalent to the default build. `--mode release` is intentionally unavailable in Phase 1.
+`python3 build_pack.py --mode preview` is equivalent to the default build. `--mode release` is intentionally unavailable until Phase 3 palette/release configuration exists.
 
 ## Output locations
 
@@ -79,38 +83,41 @@ PrismSculpt/
 ├── .gitignore
 ├── docs/                   # ARCHITECTURE, API_COMPATIBILITY, DATA_SCHEMAS, TESTING, ANDROID_INSTALL, TOOL_REFERENCE
 ├── assets/pack_icon.png    # committed 128x128 pack icon (copied byte-for-byte by the builder)
-├── config/                 # pack-config.json (Phase 1 Task 3)
+├── config/pack-config.json # pack metadata; fixed UUIDs, API pins, min engine version
 ├── src/
-│   ├── main.ts             # minimal initialization entrypoint (Phase 1 Task 2)
+│   ├── main.ts             # Phase 2 runtime wiring (bootstrap, deferred discovery, fill/history jobs, stick menu)
 │   ├── adapter/bedrockApi.ts  # ONLY module importing @minecraft/server(-ui)
-│   └── core/config.ts      # pure slice/work config defaults and validation (Phase 1 Task 2)
-│   # src/blocks/* (runtime block registry/discovery) is planned for Phase 2 foundation, not present in Phase 1
-├── tests/                  # unit/ (Node), python/ (pytest), fixtures/ (Phase 1 Tasks 2-4)
-├── tools/ci/               # BDS smoke runner and log inspector (Phase 1 Task 4)
-├── build_pack.py           # canonical deterministic build (Phase 1 Task 3)
-├── package.json, package-lock.json, tsconfig.json, tsconfig.test.json  # Phase 1 Task 2
-├── pytest.ini, requirements-dev.txt  # Phase 1 Task 3
-└── .github/workflows/bedrock-ci.yml  # Phase 1 Task 4
+│   ├── blocks/             # pure runtime types, discovery, registry, metadata/classification, compatibility, library
+│   ├── core/               # pure config, bounds/job queue, selection, safety, transaction engine + undo history
+│   ├── geometry/           # pure bounds helpers and chunk slicer
+│   └── ui/                 # pure menu models and controller (no Minecraft imports)
+├── tests/                  # unit/ (Node), python/ (pytest), fixtures/
+├── tools/ci/               # BDS smoke runner and log inspector
+├── build_pack.py           # canonical deterministic build
+├── package.json, package-lock.json, tsconfig.json, tsconfig.test.json
+├── pytest.ini, requirements-dev.txt
+└── .github/workflows/bedrock-ci.yml
 ```
 
-Later phases add `src/color`, `src/geometry`, `src/tools`, `src/ui`, `tools/palette`, `data/palette`, and `scripts/export-android.sh` as described in `PLAN.md`; those paths do not exist in Phase 1 unless created by a later wave.
+Phases 3-6 add `src/color`, verified palette compiler/data, registry-backed catalogue/colour UI, builder tools/brushes, and `scripts/export-android.sh` per `PLAN.md`; those paths do not exist yet.
 
 ## Bedrock sandbox limitations
 
 PrismSculpt targets only what the stable Bedrock Script API supports on mobile:
 
 - No native OpenGL/LWJGL floating ImGui 3D viewport, GPU ghost-mesh rendering, or drag gizmos requiring renderer access.
-- No raw keyboard interception or Java-style keybind capture (including an Alt radial wheel); UI uses `ActionFormData`/`ModalFormData` and dedicated item-use interactions.
-- Forms apply values on submit. There is no live world mutation while a `ModalFormData` slider is being dragged; editing uses a submit-driven preview/undo cycle in later phases.
-- No runtime access to vanilla texture pixels; verified palette data (Phase 3) must be compiled at build time from documented, reproducible sources. No palette values are invented or shipped in Phase 1. Runtime-block registration does not create colour/roughness/variance measurements; `color_unverified` blocks are excluded from colour-critical features by default.
-- Runtime block discovery exposes available block IDs through `BlockTypes.getAll()` in pinned 2.0.0, but `BlockType` provides no broad cube/safe-replace/state-family metadata; unknown properties remain unknown, and Shape Lock/material replacement/brush operations require verified metadata.
-- No runtime network access, external services, cloud dependency, companion app, or remote colour-data delivery. A versioned offline-first colour-data format may be architected for future extension only; it is not implemented/claimed.
-- No operator-level player API exists in `@minecraft/server` 2.0.0 (no `isOp`); later permission checks must use documented supported checks such as `Player.getGameMode() === GameMode.Creative`.
-- Desktop/Java-only capabilities are out of scope, and the add-on never claims feature parity with Java Axiom.
+- No raw keyboard interception or Java-style keybind capture (including an Alt radial wheel); UI uses `ActionFormData`/`ModalFormData` and item-use interactions.
+- Phase 2 UI is minimal: a `minecraft:stick`-triggered `ActionFormData` menu with plain action buttons and status text. There is no block catalogue/selector, colour picker, search/filter UI, or builder tool UI yet.
+- Forms are submit-driven: no live world mutation while a form is open. Player context (creative mode/dimension) is revalidated after the menu closes; starting a fill interrupts nothing else but history actions are refused (`fill_in_progress`) while a fill is active.
+- Runtime `BlockType` metadata is limited to `id` in pinned 2.0.0: no broad cube/safe-replace/state-family metadata; unknown properties remain unknown. Discovered blocks are `color_unverified` and excluded from colour-critical features by default.
+- Memory-structure size limits are not declared in pinned 2.0.0; Phase 2 caps the test edit at 512 blocks with snapshot axis cap 64 in the engine (UI pre-checks volume 512; a selection wider than 64 on an axis is rejected by the engine with a clear error — see deferred review notes).
+- No operator-level player API (`isOp`/op-level check) exists in `@minecraft/server@2.0.0`; destructive actions use the documented creative-mode gate (`gameMode === "creative"`).
+- No runtime network access, external services, cloud dependency, companion app, or remote colour-data delivery. No palette values are invented or shipped in Phase 2.
+- Desktop/Java-only capabilities are out of scope, and the add-on never claims parity with Java Axiom.
 
 ## Phase workflow
 
-PrismSculpt is delivered in six phase-gated waves: Phase 1 scaffold/compiler/tests/CI foundation, Phase 2 adapter/safe execution engine/memory undo/selection plus runtime block-registry foundation, Phase 3 verified palette compiler + registry-backed catalogue/color intelligence (default `color_unverified` exclusion), Phase 4 builder tools/brushes/clipboard/complete registry-backed touch UI, Phase 5 performance/hardening (including large-registry/discovery/offline/cache-recovery evidence), and Phase 6 final release and Android export. Only Phase 1 is authorized in the current run. Phase 2's runtime registry foundation must precede dependent Phase 3/4 selector/colour UI completion.
+PrismSculpt is delivered in six phase-gated waves: Phase 1 scaffold/compiler/tests/CI foundation, Phase 2 adapter/safe execution engine/memory undo/selection plus runtime block-registry foundation, Phase 3 verified palette compiler + registry-backed catalogue/color intelligence (default `color_unverified` exclusion), Phase 4 builder tools/brushes/clipboard/complete registry-backed touch UI, Phase 5 performance/hardening, and Phase 6 final release and Android export. Only Phase 2 is complete; Phase 3 is not authorized in the current run.
 
 - Read `AGENTS.md`, `PLAN.md`, and `.agent-state/HANDOFF.md` before any work.
 - One explicit developer `CONTINUE` authorizes exactly one next wave; after that wave's verification, report, state update, and commit, the agent stops and waits.

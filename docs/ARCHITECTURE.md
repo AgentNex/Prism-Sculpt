@@ -1,6 +1,6 @@
 # PrismSculpt Architecture
 
-Status note: this document records the locked architecture contract. Task 1 adds documentation and state files only; code modules and `build_pack.py` described as Phase 1 files are created by Phase 1 Tasks 2-4 (see `PLAN.md` and `.agent-state/PROGRESS.md`). Sections marked **future** are not implemented in Phase 1 and must not be advertised as available.
+Status note (updated at Phase 2 completion, 2026-12-27): Phase 1 (scaffold/compiler/tests/CI) and Phase 2 (adapter wrappers/discovery probes, pure runtime block registry foundation, chunk slicer/job queue, bounds/selection, safety, transaction engine/memory-structure undo-redo, raycast selection, minimal stick-triggered touch UI, preview build) are implemented and verified per `.agent-state/TEST_RESULTS.md`. Sections marked **future** (Phase 3+ palette/colour/catalogue/complete UI/builder tools) are not implemented and must not be advertised as available.
 
 ## 1. System overview
 
@@ -33,25 +33,33 @@ config/pack-config.json + src/ + assets/pack_icon.png
 - It exposes small typed functions/factories rather than leaking raw engine objects across the codebase. Future phases add typed wrappers for block/permutation reads and writes, verified `BlockTypes.getAll()`/`BlockTypes.get()` enumeration and safe metadata/capability probes returning normalized plain descriptors/errors, `BlockPermutation.resolve()`, dimension/height queries, `world.structureManager` save/place/create operations, `system.runJob()`/job clearing, raycasts, particle spawning, player/permission checks, item-use events, and form display.
 - Defensive handling belongs at this boundary: invalid positions, unavailable dimensions, unloaded/unavailable chunks, invalid block identifiers, and player disconnects. Unknown/unloaded world data must never be silently treated as air.
 - The adapter is the intended narrow compatibility boundary for future Bedrock API migrations; pure modules stay decoupled so a migration is localized.
-- Phase 1 adapter surface (Task 2 contract):
-  - `BOOT_MARKER = "PrismSculpt: initialized phase=1 preview"`;
-  - idempotent `initializeRuntime()` that uses `system.run` once to log `[PrismSculpt] <BOOT_MARKER>`;
-  - typed factory wrappers `createActionForm()` and `createModalForm()` so both stable API packages are type-checked. These factories do not create player-facing menus or UI in Phase 1.
+- Current adapter surface (Phase 2):
+  - `BOOT_MARKER = "PrismSculpt: initialized phase=2 preview"`; idempotent `initializeRuntime()` logs `[PrismSculpt] <BOOT_MARKER>` once through `system.run` and `writeScriptLog`/runtime-validated console access (D-013).
+  - Verified stable `BlockTypes.getAll()`/`BlockTypes.get()` discovery probe returning plain normalized descriptors/errors (`createBlockDiscoveryProvider()`, `lookupBlockDescriptor()`), including `BlockType.id`-only metadata limitation.
+  - Dimension height range and chunk-load checks; block writes (`setBlockType`); memory-structure saves/placement/deletion (`saveMemoryStructure`, `placeMemoryStructure`, `deleteMemoryStructure`) using `StructureSaveMode.Memory` via `world.structureManager`.
+  - Bounded scheduling/job wrappers (`scheduleRuntimeTask` via `system.run`, `submitGeneratorJob` via `system.runJob`, `cancelGeneratorJob` via `system.clearJob`, `logRuntimeMessage` via `writeScriptLog`).
+  - Raycast selection (`raycastForSelection` with 8-block distance lock), player context (`getPlayerContext` with creative-mode/dimension data), `ActionFormData` menu display (`showActionMenu`), action-bar messages (`sendActionBar`), and the `minecraft:stick` trigger (`subscribePrismSculptMenuTrigger` over item-use/interact events).
+  - Every engine/UI-facing operation still crosses typed wrappers; raw engine objects do not leak into pure modules.
 
 ## 3. Pure modules
 
-Pure modules contain no Minecraft imports and are unit-tested outside Minecraft. Phase 1 (Task 2) creates only `src/core/config.ts`:
+Pure modules contain no Minecraft imports and are unit-tested outside Minecraft (`tsconfig.test.json` compiles them to `build/test` for plain Node):
 
-- `PRISMSCULPT_NAMESPACE = "prismsculpt"`.
-- `WorkSliceConfig` and frozen `DEFAULT_WORK_SLICE_CONFIG = { x: 16, y: 16, z: 16, maxBlocksPerTick: 256 }` (also `DEFAULT_SLICE_SIZE = 16`, `DEFAULT_MAX_BLOCKS_PER_TICK = 256`).
-- `validateWorkSliceConfig(input)` rejects non-integers, values `< 1`, slice volume `x*y*z > 4096`, or `maxBlocksPerTick < 1` with descriptive `Error`, returns a new frozen object, and does not mutate input.
-- These values are **defaults reserved for future operation slicing, not an editing feature in Phase 1**. No block-editing operation exists in Phase 1.
+- `src/core/config.ts`: `PRISMSCULPT_NAMESPACE = "prismsculpt"`, frozen `DEFAULT_WORK_SLICE_CONFIG = { x: 16, y: 16, z: 16, maxBlocksPerTick: 256 }`, `validateWorkSliceConfig(input)`.
+- `src/blocks/{types,discovery,registry,metadata,classification,compatibility,library}.ts`: runtime block registry, incremental discovery/diffing, orthogonal status fields, conservative classification/capability gating, immutable verified-colour source consumption, cache hydration/recovery, lookup/filter/search/catalogue helpers and library facade.
+- `src/geometry/bounds.ts`: bounds normalization/volume/intersection/containment, chunk keys/coverage helpers, height-range clamping, and chunk-slice partitioning.
+- `src/core/jobQueue.ts`: bounded generator job queue (FIFO, per-tick step budget, cancellation, structured errors, safety-bounded `runToCompletion` for tests).
+- `src/core/selection.ts`: Pos1/Pos2 selection state, dimension binding/reset, distance-lock target validation (default 8, integer 1-16).
+- `src/core/safety.ts`: creative-only permission gate (no `isOp` in pinned 2.0.0), canonical block-ID checks, bounds/overflow/volume and snapshot-axis caps (default 4096 blocks / 64 per axis, callers may request smaller caps), height clamp/reject, chunk coverage, cancellation/missing-selection, capability/colour-unverified gating.
+- `src/core/undo.ts`: bounded undo/redo pointer history with deterministic snapshot IDs (`prismsculpt:ps_tx_<n>_before`/`_after`), redo-branch truncation/eviction cleanup, commit-only pointer movement.
+- `src/core/engine.ts`: pure `TransactionEngine` over injected ports with sliced fill generator, memory-structure before/after snapshots, rollback/recovery-partial outcomes, `fill_in_progress` guard on history operations, and bounded history job generator (`previewHistory`/`createHistoryJobGenerator`).
+- `src/ui/{menus,controllers}.ts`: stable seven-action menu model/text, selection controller with injected ports, creative/dimension revalidation after async menu resolution, re-entrancy guard, and message-safe failure handling.
 
-Later phases add the pure runtime block registry/discovery logic under `src/blocks` (Phase 2 foundation), pure color math (sRGB/Oklab/HSV, gradients, dithering, similarity, ambient occlusion under `src/color`), pure geometry (bounds, chunk slicing, flood fill, primitives, transforms under `src/geometry`), and pure undo pointer/transaction logic under `src/core` (future; not present in Phase 1).
+Phase 3 adds pure colour math (sRGB/Oklab/HSV, gradients, dithering, similarity, ambient occlusion under `src/color`) and palette compilation; Phase 4 adds tools/brushes/clipboard.
 
-## 3.1 Runtime block discovery and self-expanding block registry (future - Phase 2 foundation; consumers in Phases 3-4; NOT implemented in Phase 1)
+## 3.1 Runtime block discovery and self-expanding block registry (Phase 2 foundation implemented; consumers in Phases 3-4)
 
-The 2026-12-27 architecture amendment adds a runtime, forward-compatible block library without replacing the verified colour database. **Phase 1 remains scaffold-only and implements none of this.**
+The 2026-12-27 architecture amendment adds a runtime, forward-compatible block library without replacing the verified colour database. **Phase 2 implements the adapter discovery probes, pure `src/blocks/*` foundation, and deferred bounded discovery job; colour records/catalogue/colour UI remain Phase 3+.**
 
 ### Two separate systems
 
@@ -61,7 +69,7 @@ The 2026-12-27 architecture amendment adds a runtime, forward-compatible block l
 ### Adapter and pure-module boundary
 
 - `src/adapter/bedrockApi.ts` remains the only Minecraft import boundary. Discovery probes call only verified stable APIs, normalize results to plain descriptors/errors, and expose them through an injected provider/functions.
-- Planned pure module layout (subject to existing conventions): `src/blocks/types.ts`, `discovery.ts`, `registry.ts`, `metadata.ts`, `classification.ts`, `compatibility.ts`, `library.ts`. These modules have zero Minecraft imports and are tested with plain Node using fake descriptors/providers.
+- Implemented pure module layout: `src/blocks/types.ts`, `discovery.ts`, `registry.ts`, `metadata.ts`, `classification.ts`, `compatibility.ts`, `library.ts`. These modules have zero Minecraft imports and are tested with plain Node using fake descriptors/providers; they operationalize the status/separation/gating rules below. Phase 2 exposes discovery status text and counts only in the menu; it does not ship a catalogue/selector or colour features.
 - Verified pinned-declaration evidence (`@minecraft/server@2.0.0`): `BlockTypes.get(typeName: string): BlockType | undefined`, `BlockTypes.getAll(): BlockType[]`, and `BlockType.id: string` exist. Broader full-cube/safe-replace/state-family/gravity/interactivity metadata is not exposed by the pinned `BlockType`; never invent or assume it. Verify any additional discovery/metadata API against the exact pinned declarations before use; never use beta/experimental/undocumented/internal behavior.
 
 ### Discovery, registration, and status model
@@ -92,33 +100,36 @@ The 2026-12-27 architecture amendment adds a runtime, forward-compatible block l
 - **Phase 5:** large-registry/discovery/refresh/world-load/offline/cache-recovery/non-regression measurements and hardening; Checkpoint 4 checks catalogue responsiveness/discovery non-blocking.
 - **Phase 6:** final acceptance verifies a block absent from the original bundled registry/palette can be discovered through the verified stable-API-shaped path, registered at runtime, exposed searchable/filterable without rebuild, remain `color_unverified`, and be excluded from colour-critical calculations; docs updated.
 
-Automated tests and the in-game procedure are specified in `docs/TESTING.md`; they are required deliverables of the authorized later phases, not Phase 1.
+Automated tests and the in-game procedure are specified in `docs/TESTING.md`; Phase 2 implements and tests the discovery/registry foundation, while catalogue/colour UI, builder tools, and later-phase tests remain deliverables of the authorized later phases and are not present in Phase 2.
 
-## 4. Phase 1 shipped surface (actual)
+## 4. Phase 2 shipped surface (actual)
 
-Phase 1 builds a minimal preview add-on containing only:
+Phase 2 builds a preview add-on containing:
 
-- Behavior pack `PrismSculpt_BP`: generated `manifest.json` (format_version 2), `pack_icon.png`, and bundled `scripts/main.js`.
+- Behavior pack `PrismSculpt_BP`: generated `manifest.json` (format_version 2), `pack_icon.png`, and bundled `scripts/main.js` (full Phase 2 runtime bundle).
 - Resource pack `PrismSculpt_RP`: generated `manifest.json` (format_version 2) and `pack_icon.png`.
-- `scripts/main.js` is bundled from `src/main.ts`, which imports `initializeRuntime` from `./adapter/bedrockApi.js` and calls it once. The only runtime effect is a single startup log line containing `PrismSculpt: initialized phase=1 preview`.
-- No world edits, event subscriptions, network calls, forms shown to players, particles, custom items, custom blocks, commands, or tools.
+- `scripts/main.js` is bundled from `src/main.ts`: it bootstraps the runtime, creates the block library/discovery provider, schedules incremental discovery in a deferred bounded generator job (cap `MAX_DISCOVERY_STEPS = 4096`), creates the transaction engine and touch-UI controller, and subscribes the `minecraft:stick` menu trigger. It contains no network calls and no source map.
+- At runtime a Creative player can open a seven-action `ActionFormData` menu (Pos1, Pos2, Fill with `minecraft:stone` up to 512 blocks, Undo, Redo, Discovery status, Close), select corners with an 8-block distance-locked raycast, run sliced fill jobs, and schedule undo/redo jobs through the bounded generator queue. History operations are rejected while a fill is active; player game mode/dimension are re-read after the menu resolves.
+- The startup log marker is `PrismSculpt: initialized phase=2 preview`; discovery status summary is logged after the deferred discovery job and shown in the menu with the explicit non-colour/`color_unverified` note.
+- No palette data, colour picker/gradient/HSV/dithering/similarity/AO features, builder tools/brushes/clipboard, catalogue/selector UI, custom items/blocks, commands, or remote services exist yet.
 
-The generated archives contain exactly these entries: `PrismSculpt_BP/manifest.json`, `PrismSculpt_BP/pack_icon.png`, `PrismSculpt_BP/scripts/main.js`, `PrismSculpt_RP/manifest.json`, `PrismSculpt_RP/pack_icon.png`.
+The generated archives contain exactly these entries: `PrismSculpt_BP/manifest.json`, `PrismSculpt_BP/pack_icon.png`, `PrismSculpt_BP/scripts/main.js`, `PrismSculpt_RP/manifest.json`, `PrismSculpt_RP/pack_icon.png`. Preview artifact at Phase 2 completion: 44780 bytes, SHA-256 `5b49b00c0577d55cbec228174d46a7733f202982e3ad09c76f063be77a4e3e62`; pack version stays `[0, 1, 0]`.
 
-## 5. Planned job and undo flow (future - Phase 2+, NOT implemented in Phase 1)
+## 5. Job and undo flow (Phase 2 implemented; extended by later phases)
 
-The following is the planned design contract for later authorized waves only:
+The following design contract is implemented in Phase 2 for fills/history and must remain the path for later features:
 
 - **Job slicing:** pure generators split an operation's affected coordinates into bounded slices. Defaults are `16 x 16 x 16` logical coordinates and `maxBlocksPerTick = 256`, configurable and benchmarked later; partial edge slices and negative coordinates are handled deterministically.
 - **Scheduling:** the adapter submits generator jobs through `system.runJob()` (verified present in the pinned `@minecraft/server@2.0.0` declaration) and cancels via `clearJob`. Large edits must yield between batches and never run an unbounded synchronous loop on the main tick.
 - **Safety and transaction:** before mutation, permission, bounds/Y-height clamping against `Dimension.heightRange`, chunk availability, and block-count guards run. A transaction captures the pre-operation region via `world.structureManager` using `StructureSaveMode.Memory` (`saveAs`, and restore through `place`/`createEmpty` as verified in the pinned declarations). Memory undo means Bedrock's documented in-memory structure save mode, not native engine access.
 - **Undo/redo:** each completed stroke/operation records a valid undo entry; failed or partial operations restore or mark state safely rather than silently losing the only snapshot. Pure undo pointer/history logic (bounded history, redo capture, new edit after undo) lives outside Minecraft imports and is unit-tested; the adapter performs snapshot save/restore.
+- **Phase 2 implementation notes:** fill execution uses `engine.createFillJobGenerator()` wrapped by `submitGeneratorJob` after a scheduled tick; undo/redo preview in `previewHistory` and execute inside `createHistoryJobGenerator` via `submitGeneratorJob`, never synchronously in the menu handler. This prevents long menu-tick edits. History operations and `clearHistory` fail with `fill_in_progress` while a fill is active. Undo/redo restore snapshots through memory structures; exact structure size limits are not declared in pinned 2.0.0.
 - **Invariant:** brushes, builder tools, clipboard, and color features must all route through the shared job queue, safety checks, and undo transaction system; no feature gets a bypass path.
-- **Known 2.0.0 limitation:** no operator-level player API (`isOp`) exists in `@minecraft/server@2.0.0`; future permission checks must use documented supported checks such as `Player.getGameMode() === GameMode.Creative` and record the limitation.
+- **Known 2.0.0 limitation:** no operator-level player API (`isOp`) exists in `@minecraft/server@2.0.0`; permission checks use the documented supported `Player.getGameMode() === GameMode.Creative` gate, re-read after async menu resolution (no op-level check is invented).
 
-## 6. Palette generation path (future - Phase 3, NOT implemented in Phase 1)
+## 6. Palette generation path (future - Phase 3, NOT implemented in Phase 2)
 
-Phase 1 has no palette configuration and ships no palette data (`Palette: not configured (Phase 3 work)` is the intended build summary line). No production palette values may be invented.
+Phase 2 has no palette configuration and ships no palette data (`Palette: not configured (Phase 3 work)` is the intended build summary line). No production palette values may be invented.
 
 Planned Phase 3 path:
 
@@ -128,13 +139,13 @@ Planned Phase 3 path:
 4. `build_pack.py` invokes palette compilation and embeds the data in the runtime bundle only when the palette is configured; `palette-config.json` and `data/palette/*` are added in that wave. Runtime block discovery happens in-game; new blocks never require rebuilding this database.
 5. If verified sources cannot reach a target count, the real verified count and reason are reported; entries are never fabricated.
 
-Runtime color features (gradients in Oklab, HSV/brightness/contrast shifting, Shape Lock, similar-block suggestions, Bayer/Simplex dithering, AO/crevice shading) are planned for Phase 3+ through the adapter and undo/job system; none exist in Phase 1. They consume the Phase 2 registry as the available-block source, accept only `color_verified` candidates satisfying capability flags, and exclude `color_unverified` blocks by default. A versioned colour-data format may be architected for future independently validated data, but no remote update/delivery mechanism is implemented or claimed. See `docs/DATA_SCHEMAS.md` and `docs/TESTING.md`.
+Runtime color features (gradients in Oklab, HSV/brightness/contrast shifting, Shape Lock, similar-block suggestions, Bayer/Simplex dithering, AO/crevice shading) are planned for Phase 3+ through the adapter and undo/job system; none exist in Phase 2. They consume the Phase 2 registry as the available-block source, accept only `color_verified` candidates satisfying capability flags, and exclude `color_unverified` blocks by default. A versioned colour-data format may be architected for future independently validated data, but no remote update/delivery mechanism is implemented or claimed. See `docs/DATA_SCHEMAS.md` and `docs/TESTING.md`.
 
-## 7. Pack build path (Phase 1 Task 3 contract)
+## 7. Pack build path
 
 `python3 build_pack.py` is the single canonical build/package entry point:
 
-1. Parse CLI options (`--mode {preview,release}` default `preview`, `--config` default `config/pack-config.json`). In Phase 1, preview is the only valid mode; release must fail clearly because palette/release requirements are not configured.
+1. Parse CLI options (`--mode {preview,release}` default `preview`, `--config` default `config/pack-config.json`). Through Phase 2, preview is the only valid mode; release must fail clearly because palette/release requirements are not configured.
 2. Load and validate `config/pack-config.json`: required fields, canonical UUID format, five unique UUIDs, 3-part versions, exact stable API version strings (`@minecraft/server` `"2.0.0"`, `@minecraft/server-ui` `"2.0.0"`), `minEngineVersion == [1, 21, 90]`, expected pack folder basenames without traversal, `.js` script entry, `.mcaddon`/`.mcpack` output names.
 3. Verify `package.json`/`package-lock.json` pins match the config API versions and that local `node_modules/.bin/tsc` and `node_modules/.bin/esbuild` exist (error directs developer to run `npm ci`).
 4. Run `node_modules/.bin/tsc --noEmit`, then bundle `src/main.ts` with local esbuild:

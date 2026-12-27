@@ -1,6 +1,6 @@
 # PrismSculpt Manual Playtests
 
-Manual Android playtests for PrismSculpt (`prismsculpt:` namespace) are milestone-only and occur at the four checkpoints defined in the product specification (Section 12). **No playtest has been requested yet**: Checkpoint 1 is due at the end of Phase 2, and Phase 2 is not authorized yet. The 2026-12-27 architecture amendment updated these cards with runtime discovery/registry/catalogue checks and added the documented in-game procedure in `docs/TESTING.md`; these are future-phase expectations, not Phase 1 features.
+Manual Android playtests for PrismSculpt (`prismsculpt:` namespace) are milestone-only and occur at the four checkpoints defined in the product specification (Section 12). Phase 2 is complete; **Checkpoint 1 is now due and PENDING** — awaiting the developer's explicit Android playtest report. No playtest result is claimed. The 2026-12-27 architecture amendment updated these cards with runtime discovery/registry/catalogue checks and added the documented in-game procedure in `docs/TESTING.md`; Checkpoint 2+ features remain future-phase expectations.
 
 Rules:
 
@@ -13,22 +13,24 @@ Rules:
 
 | Checkpoint | Milestone | Preview build | Status | Developer report / feedback |
 | --- | --- | --- | --- | --- |
-| 1 | End of Phase 2 - selection and undo foundation | not built yet | **NOT REACHED / PENDING** | none |
+| 1 | End of Phase 2 - selection and undo foundation | Phase 2 preview `.mcaddon` built (44780 bytes, SHA-256 `5b49b00c0577d55cbec228174d46a7733f202982e3ad09c76f063be77a4e3e62`) | **PENDING** (awaiting developer report) | none |
 | 2 | End of Phase 3 - color workflow | not built yet | **NOT REACHED / PENDING** | none |
 | 3 | End of Phase 4 - builder and brush workflow | not built yet | **NOT REACHED / PENDING** | none |
 | 4 | End of Phase 5 - performance and release-candidate sanity | not built yet | **NOT REACHED / PENDING** | none |
 
 ## Checkpoint 1 - End of Phase 2: selection and undo foundation
 
-- **Status:** NOT REACHED / PENDING (no playtest requested until Phase 2)
-- **Preview build:** Phase 2 `.mcaddon` - not built yet
-- **Ask the developer to check on Android:**
-  1. Import the add-on into a disposable Creative world with no experimental toggles enabled.
-  2. Confirm the tools/menus open and Pos1/Pos2 selection is understandable on touch.
-  3. Perform a small supported edit, then Undo and Redo; verify the world returns to the expected state.
-  4. Confirm no obvious freeze or broken UI occurs and world loading is not stalled by block discovery/registry initialization; check any discovery diagnostics/logs for errors.
-- **Record:** pass/fail and exact reproduction steps.
-- **Developer feedback:** none yet.
+- **Status:** **PENDING** — Phase 2 complete; awaiting developer's explicit Android playtest report. Never mark PASSED from automated tests or without the developer's report.
+- **Preview build:** `dist/PrismSculpt.mcaddon` preview, 44780 bytes, SHA-256 `5b49b00c0577d55cbec228174d46a7733f202982e3ad09c76f063be77a4e3e62` (Phase 2 preview; install steps in `docs/ANDROID_INSTALL.md`).
+- **Ask the developer to check on Android (disposable Creative world, no experimental toggles):**
+  1. Import the add-on into a fresh disposable Creative world with no experimental toggles enabled; confirm world load is not stalled/frozen by block discovery and the preview boots normally (if content logging is enabled, look for `[PrismSculpt] PrismSculpt: initialized phase=2 preview` and no discovery/script errors).
+  2. Hold or use a `minecraft:stick` to open the PrismSculpt menu; confirm the seven buttons (Pos1, Pos2, Fill with `minecraft:stone`, Undo, Redo, Discovery status, Close) fit and are usable on touch.
+  3. Tap Pos1 looking at a nearby block, then Pos2 looking at another nearby block (keep selected volume <=512 blocks and each axis <=64); reopen the menu and confirm the selection summary is clear.
+  4. Tap Fill with `minecraft:stone` for a small selection; wait for completion and confirm blocks were placed, then tap Undo and Redo; verify the world returns to the expected state. (Optional: try Undo/Redo immediately while a fill is still running and confirm a clear refusal message rather than corruption.)
+  5. Tap Discovery status and confirm counts/errors and the non-colour/`color_unverified` note are understandable; confirm there are no obvious freezes or broken UI. No palette/colour/catalogue/builder tools are expected in Phase 2.
+  6. Optional safety checks: switch to Survival and confirm destructive actions are refused with a clear message; change dimension while the menu is open and confirm selection clears and the action is cancelled with an explanation.
+- **Record:** pass/fail, device/Minecraft Bedrock version, exact reproduction steps, preview SHA-256, and actionable notes.
+- **Developer feedback:** none yet (PENDING).
 
 ## Checkpoint 2 - End of Phase 3: color workflow
 

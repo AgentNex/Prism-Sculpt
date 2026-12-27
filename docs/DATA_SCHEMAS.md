@@ -1,6 +1,6 @@
 # PrismSculpt Data Schemas
 
-Status note (2026-12-27 architecture amendment): this document is an architecture/design contract only. **No runtime block discovery, registry, colour database, or versioned colour-data code exists in Phase 1.** Phase 1 remains a scaffold + minimal preview; implementation lands in authorized later waves per `PLAN.md` and `docs/ARCHITECTURE.md`.
+Status note (updated at Phase 2 completion, 2026-12-27): Phase 2 implements the adapter discovery descriptor provider and pure `src/blocks/*` runtime registry/discovery/metadata/classification/compatibility/library modules, including orthogonal statuses, conservative classification, immutable verified-colour source consumption, and `color_unverified` exclusion from colour-critical checks. **No palette database, verified colour records, colour math, catalogue/selector UI, or versioned colour-data bundle exists yet**; those remain Phase 3+ work per `PLAN.md` and `docs/ARCHITECTURE.md`.
 
 ## 1. Core separation
 
@@ -11,7 +11,7 @@ PrismSculpt keeps two independent data systems:
 
 A block being discovered or registered says nothing about its visual colour. Registration never implies `color_verified`.
 
-## 2. Adapter discovery descriptors (planned)
+## 2. Adapter discovery descriptors (implemented Phase 2)
 
 `src/adapter/bedrockApi.ts` remains the only module that calls Bedrock APIs. It normalizes discovery output into plain data for pure `src/blocks/*` modules.
 
@@ -23,7 +23,7 @@ Verified pinned evidence (`@minecraft/server@2.0.0`):
 
 The pinned `BlockType` exposes only the identifier for PrismSculpt's purposes; it does not provide broad full-cube/safe-replace/state-family/gravity/interactivity capability metadata. Any additional field (for example `localizationKey`, which appears in current official docs) must be verified in the exact pinned declarations before use and is never capability/colour proof.
 
-Planned normalized descriptor shape (exact TypeScript names may be refined in the authorized Phase 2 task; the semantics are binding):
+Normalized descriptor shape (implemented in `src/adapter/bedrockApi.ts` and pure `src/blocks/types.ts`; structurally compatible plain types keep the adapter and pure modules decoupled):
 
 ```text
 DiscoveredBlockDescriptor
@@ -49,11 +49,11 @@ Adapter errors, failed lookups, malformed identifiers, and individual discovery 
 
 ## 3. Runtime block record and orthogonal status states
 
-Status dimensions are stored and queried separately; they may coexist for one block. Required exact state tokens are:
+Status dimensions are stored and queried separately; they may coexist for one block. Phase 2 implements these exact state tokens in the runtime registry, while verified-colour status remains `color_unverified` for blocks without an immutable verified record (Phase 3 supplies verified records):
 
 `discovered`, `registered`, `metadata_verified`, `color_verified`, `color_unverified`, `unsupported`, `unavailable`.
 
-A record must not collapse these into a single mutually exclusive enum. Planned conceptual shape:
+A record must not collapse these into a single mutually exclusive enum. Implemented conceptual shape (see `src/blocks/types.ts` for exact fields):
 
 ```text
 BlockCategory =
@@ -155,8 +155,8 @@ ColorDataBundle (design only; no remote delivery implemented or claimed)
 
 | Phase | Schema scope |
 | --- | --- |
-| Phase 1 (current) | Documentation only; no palette data, no registry code, no colour records. |
-| Phase 2 | Implement adapter descriptors/probes and pure `src/blocks/*` typed registry/discovery/metadata/classification/compatibility/library with injected fakes and tests. |
+| Phase 1 | Complete: scaffold/compiler/tests/CI only; no palette data, no registry code, no colour records. |
+| Phase 2 (complete) | Adapter discovery provider/probes and pure `src/blocks/*` typed registry/discovery/metadata/classification/compatibility/library implemented with injected fakes and tests; registry is populated at runtime by a deferred bounded discovery job; no palette data/colour records/colour UI yet. |
 | Phase 3 | Implement verified colour record compiler + immutable `palette_db.js`, registry-backed catalogue/selector, default `color_unverified` exclusion, dynamic-block/no-rebuild acceptance tests. |
 | Phase 4 | Wire all selectors/catalogues/filters/favourites/tool pickers/brushes through registry capability checks; keep catalogues responsive. |
 | Phase 5 | Large synthetic registry/discovery/offline/recovery/performance evidence and hardening. |
