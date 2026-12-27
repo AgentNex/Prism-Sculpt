@@ -8,7 +8,7 @@ What the Phase 1 preview actually does at world start:
 
 - `src/main.ts` imports `initializeRuntime` from `src/adapter/bedrockApi.ts` and calls it once.
 - The adapter schedules one log line through `system.run`: `[PrismSculpt] PrismSculpt: initialized phase=1 preview` (from `BOOT_MARKER = "PrismSculpt: initialized phase=1 preview"`).
-- This is idempotent (runs once) and is the only runtime behavior. No world edits, events, network calls, particles, forms shown to players, or player interactions are registered.
+- This is idempotent (runs once) and is the only runtime behavior. No block discovery/registry, world edits, events, network calls, particles, forms shown to players, or player interactions are registered.
 
 Phase 1 constraints:
 
@@ -16,4 +16,4 @@ Phase 1 constraints:
 - `min_engine_version [1, 21, 90]`; no experimental toggles required or supported.
 - Preview only (`--mode preview`); not a release.
 
-Future-phase tools, brushes, color features, and UI are intentionally **not documented here** because they are not implemented yet. This file will be updated when those features actually ship in authorized later waves. `prismsculpt:` is reserved as the namespace prefix for future namespaced identifiers.
+Future-phase tools, brushes, color features, runtime block discovery/registry-backed selector/catalogue, and UI are intentionally **not documented here** because they are not implemented yet. Architecture-only contracts for the runtime block registry and colour separation are in `docs/ARCHITECTURE.md`, `docs/DATA_SCHEMAS.md`, and `docs/TESTING.md`; this reference will list features only when they actually ship in authorized later waves. `prismsculpt:` is reserved as the namespace prefix for future namespaced identifiers.

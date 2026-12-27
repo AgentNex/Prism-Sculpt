@@ -2,9 +2,9 @@
 
 This guide covers building PrismSculpt from Termux on Android, locating the `.mcaddon`, importing it into Minecraft Bedrock on Android, and running it in a disposable Creative world.
 
-> **Phase 1 preview notice:** The Phase 1 add-on is a **minimal preview only**. It logs a single startup marker (`PrismSculpt: initialized phase=1 preview`) and has **no editing UI yet** — no tools, custom items, menus, or world edits. Importing it and seeing no new items or screens is expected behavior. See `docs/TOOL_REFERENCE.md` and `.agent-state/PROGRESS.md`.
+> **Phase 1 preview notice:** The Phase 1 add-on is a **minimal preview only**. It logs a single startup marker (`PrismSculpt: initialized phase=1 preview`) and has **no editing UI yet** — no tools, custom items, menus, runtime block registry/catalogue, or world edits. Importing it and seeing no new items or screens is expected behavior. See `docs/TOOL_REFERENCE.md` and `.agent-state/PROGRESS.md`.
 
-Status note: Task 1 adds documentation only. The build script and source files referenced below are created by Phase 1 Tasks 2-3; until then these commands are the locked Phase 1 contract, not runnable yet.
+Status note: Task 1 adds documentation only; the 2026-12-27 architecture amendment syncs docs/state only. The build script and source files referenced below are created by Phase 1 Tasks 2-3; until then these commands are the locked Phase 1 contract, not runnable yet.
 
 ## 1. Build from Termux
 
@@ -92,6 +92,7 @@ Always use a **new, disposable Creative world** for preview testing. Never test 
    - The world should load normally with **no editing tools, items, menus, or visible UI changes**.
    - If content logging is enabled, the behavior pack script logs a startup marker once: `[PrismSculpt] PrismSculpt: initialized phase=1 preview` (content depends on `console.info` in `src/adapter/bedrockApi.ts`).
    - There is no Phase 1 playtest checkpoint; the four manual checkpoints start at the end of Phase 2 (see `.agent-state/PLAYTESTS.md`).
+   - Phase 1 does **not** perform block discovery or show a block catalogue. Future phases (Phase 2 registry foundation before dependent Phase 3/4 UI/colour features) are designed to discover and register newly available block types at runtime through verified stable APIs without rebuilding the add-on, keeping the runtime block registry separate from verified colour data; a discovered/registered block is not automatically colour-verified. No remote colour updates are implemented or claimed, and no experimental toggles are needed. See `docs/ARCHITECTURE.md`, `docs/DATA_SCHEMAS.md`, and `docs/TESTING.md` for the future test procedure.
 
 ## 6. Troubleshooting
 
@@ -125,6 +126,12 @@ Always use a **new, disposable Creative world** for preview testing. Never test 
 
 ### What the Phase 1 preview does not do
 
-- It adds no player-facing tools, custom items, menus, commands, `prismsculpt:` custom identifiers, or editing features.
-- It performs no world edits, network calls, or external service calls.
+- It adds no player-facing tools, custom items, menus, commands, `prismsculpt:` custom identifiers, runtime block registry/catalogue, or editing features.
+- It performs no block discovery, world edits, network calls, or external service calls.
 - It cannot be imported into Java Edition; it targets Minecraft Bedrock stable Script API only.
+
+### Runtime block discovery and colour data (future phases only)
+
+- After later authorized phases, PrismSculpt is designed to discover and register newly available blocks through verified stable `BlockTypes.getAll()`/`BlockTypes.get()` without rebuilding the pack for every Minecraft content update, provided the running version exposes them through the stable API. Pinned `@minecraft/server@2.0.0` does not expose broad block capability metadata (`BlockType.id` only); unknown properties remain unknown and unsupported operations refuse safely.
+- A registered block is not necessarily colour-verified. Verified colour measurements remain in the immutable compiled palette database; blocks discovered without verified records stay `color_unverified` and are excluded from colour-critical features by default. No placeholder swatch is a measured colour.
+- Runtime discovery/registry and colour features are offline-only; no remote colour-data delivery, companion service, account, network API, or experimental toggle is required or claimed.

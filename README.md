@@ -5,8 +5,8 @@ PrismSculpt is a Bedrock-native, mobile-first creative-building and color-intell
 ## Phase 1 status (honest)
 
 - **Current phase:** Phase 1 (Wave 1) - **in progress** on branch `phase-1`.
-- **Phase 1 scope:** repository scaffold, type-safe TypeScript/esbuild compiler path, deterministic Python pack builder, local Node/Python test harnesses, and the GitHub Actions/BDS CI foundation.
-- **What Phase 1 ships:** a scaffold plus a **minimal preview add-on only**. There are **no editing tools yet** — no player-facing tools, custom items, forms/menus, brushes, clipboard, or palette features. The preview behavior pack only logs a single startup marker, `PrismSculpt: initialized phase=1 preview`, once at world start.
+- **Phase 1 scope:** repository scaffold, type-safe TypeScript/esbuild compiler path, deterministic Python pack builder, local Node/Python test harnesses, and the GitHub Actions/BDS CI foundation. The 2026-12-27 architecture amendment (runtime block discovery/self-expanding registry separate from verified colour data) is synced into docs/state only; its implementation is not part of Phase 1.
+- **What Phase 1 ships:** a scaffold plus a **minimal preview add-on only**. There are **no editing tools yet** — no player-facing tools, custom items, forms/menus, brushes, clipboard, runtime block registry/catalogue, or palette features. The preview behavior pack only logs a single startup marker, `PrismSculpt: initialized phase=1 preview`, once at world start.
 - **Not a release:** `python3 build_pack.py` defaults to `--mode preview`; `--mode release` fails clearly in Phase 1 because palette/release requirements are not configured yet.
 - **Current task status:** Task 1 (durable documentation and project-state contract) is done; Tasks 2-4 are pending. At the time of the Task 1 commit, the source/build/test files referenced below are part of the Phase 1 contract but are not created yet; Tasks 2-4 of this wave create them. Always trust `.agent-state/PROGRESS.md` and `.agent-state/HANDOFF.md` for live status.
 - **CI:** no Git remote is configured, so no GitHub Actions/BDS run has happened. See `.agent-state/BLOCKERS.md`.
@@ -18,6 +18,7 @@ PrismSculpt is a Bedrock-native, mobile-first creative-building and color-intell
 - `min_engine_version`: `[1, 21, 90]`; manifest `format_version`: `2`.
 - No beta/preview/rc APIs, no experimental world toggles, no `@minecraft/debug-utilities`, and no runtime network calls or companion services. Everything runs inside Minecraft Bedrock after import.
 - The add-on only uses capabilities verified in the pinned stable declarations; see `docs/API_COMPATIBILITY.md`.
+- Architecture amendment (future phases, not implemented in Phase 1): PrismSculpt is designed to discover and register newly available block types at runtime via verified stable `BlockTypes.getAll()`/`BlockTypes.get()` and safe verified metadata/capability probes, without a rebuild for every Minecraft content update. The runtime block registry is separate from the immutable compiled verified colour database: registered/discovered blocks are not automatically colour-verified and colour-critical features use verified measurements only. Pinned `BlockType` exposes only `id`; no remote colour-data delivery or unsupported discovery API is claimed or implemented. See `docs/ARCHITECTURE.md`, `docs/DATA_SCHEMAS.md`, and `docs/TESTING.md`.
 
 ## Termux prerequisites and setup
 
@@ -30,7 +31,7 @@ pkg install nodejs-lts python git
 termux-setup-storage   # grants access to shared storage (/sdcard) for exporting the .mcaddon
 ```
 
-Requirements: Node.js LTS with npm (project engines `>=24`), Python 3, Git. Preflight environment observed on 2026-12-27 (not a test result): git 2.56.1, Node v24.22.3, npm 12.2.3, Python 3.14.10, pytest 9.0.2 (the project requirements pin `pytest==9.2.0`), gh 2.106.0 authenticated as `AgentNex`, and no configured Git remote.
+Requirements: Node.js LTS with npm (project engines `>=24`), Python 3, Git. Preflight environment observed on 2026-12-27 (not a test result): git 2.56.1, Node v24.22.3, npm 12.2.3, Python 3.14.10, pytest 9.0.2 initially observed and locally upgraded to the project pin `pytest==9.2.0`, gh 2.106.0 authenticated as `AgentNex`, and no configured Git remote.
 
 ## Build and test commands (exact)
 
@@ -75,13 +76,14 @@ PrismSculpt/
 ├── README.md               # this file
 ├── .agent-state/           # durable state: state, decisions, progress, tests, blockers, playtests, handoff
 ├── .gitignore
-├── docs/                   # ARCHITECTURE, API_COMPATIBILITY, ANDROID_INSTALL, TOOL_REFERENCE
+├── docs/                   # ARCHITECTURE, API_COMPATIBILITY, DATA_SCHEMAS, TESTING, ANDROID_INSTALL, TOOL_REFERENCE
 ├── assets/pack_icon.png    # committed 128x128 pack icon (copied byte-for-byte by the builder)
 ├── config/                 # pack-config.json (Phase 1 Task 3)
 ├── src/
 │   ├── main.ts             # minimal initialization entrypoint (Phase 1 Task 2)
 │   ├── adapter/bedrockApi.ts  # ONLY module importing @minecraft/server(-ui)
 │   └── core/config.ts      # pure slice/work config defaults and validation (Phase 1 Task 2)
+│   # src/blocks/* (runtime block registry/discovery) is planned for Phase 2 foundation, not present in Phase 1
 ├── tests/                  # unit/ (Node), python/ (pytest), fixtures/ (Phase 1 Tasks 2-4)
 ├── tools/ci/               # BDS smoke runner and log inspector (Phase 1 Task 4)
 ├── build_pack.py           # canonical deterministic build (Phase 1 Task 3)
@@ -99,16 +101,17 @@ PrismSculpt targets only what the stable Bedrock Script API supports on mobile:
 - No native OpenGL/LWJGL floating ImGui 3D viewport, GPU ghost-mesh rendering, or drag gizmos requiring renderer access.
 - No raw keyboard interception or Java-style keybind capture (including an Alt radial wheel); UI uses `ActionFormData`/`ModalFormData` and dedicated item-use interactions.
 - Forms apply values on submit. There is no live world mutation while a `ModalFormData` slider is being dragged; editing uses a submit-driven preview/undo cycle in later phases.
-- No runtime access to vanilla texture pixels; palette data (Phase 3) must be compiled at build time from documented, reproducible sources. No palette values are invented or shipped in Phase 1.
-- No runtime network access, external services, cloud dependency, or companion app.
+- No runtime access to vanilla texture pixels; verified palette data (Phase 3) must be compiled at build time from documented, reproducible sources. No palette values are invented or shipped in Phase 1. Runtime-block registration does not create colour/roughness/variance measurements; `color_unverified` blocks are excluded from colour-critical features by default.
+- Runtime block discovery exposes available block IDs through `BlockTypes.getAll()` in pinned 2.0.0, but `BlockType` provides no broad cube/safe-replace/state-family metadata; unknown properties remain unknown, and Shape Lock/material replacement/brush operations require verified metadata.
+- No runtime network access, external services, cloud dependency, companion app, or remote colour-data delivery. A versioned offline-first colour-data format may be architected for future extension only; it is not implemented/claimed.
 - No operator-level player API exists in `@minecraft/server` 2.0.0 (no `isOp`); later permission checks must use documented supported checks such as `Player.getGameMode() === GameMode.Creative`.
 - Desktop/Java-only capabilities are out of scope, and the add-on never claims feature parity with Java Axiom.
 
 ## Phase workflow
 
-PrismSculpt is delivered in six phase-gated waves: Phase 1 scaffold/compiler/tests/CI foundation, Phase 2 adapter/safe execution engine/memory undo/selection, Phase 3 palette compiler and color intelligence, Phase 4 builder tools/brushes/clipboard/touch UI, Phase 5 performance and hardening, and Phase 6 final release and Android export. Only Phase 1 is authorized in the current run.
+PrismSculpt is delivered in six phase-gated waves: Phase 1 scaffold/compiler/tests/CI foundation, Phase 2 adapter/safe execution engine/memory undo/selection plus runtime block-registry foundation, Phase 3 verified palette compiler + registry-backed catalogue/color intelligence (default `color_unverified` exclusion), Phase 4 builder tools/brushes/clipboard/complete registry-backed touch UI, Phase 5 performance/hardening (including large-registry/discovery/offline/cache-recovery evidence), and Phase 6 final release and Android export. Only Phase 1 is authorized in the current run. Phase 2's runtime registry foundation must precede dependent Phase 3/4 selector/colour UI completion.
 
 - Read `AGENTS.md`, `PLAN.md`, and `.agent-state/HANDOFF.md` before any work.
 - One explicit developer `CONTINUE` authorizes exactly one next wave; after that wave's verification, report, state update, and commit, the agent stops and waits.
 - Manual Android playtest checkpoints occur only at milestone ends (Phases 2-5) and are never marked passed without a developer report; see `.agent-state/PLAYTESTS.md`.
-- For Android build/export/import steps, see `docs/ANDROID_INSTALL.md`.
+- For Android build/export/import steps, see `docs/ANDROID_INSTALL.md`; for runtime discovery/catalogue architecture and test procedures, see `docs/DATA_SCHEMAS.md` and `docs/TESTING.md`.

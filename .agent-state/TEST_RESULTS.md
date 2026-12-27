@@ -2,7 +2,7 @@
 
 Record only commands actually executed and outputs actually observed. Never fabricate results.
 
-**No automated build/test gates have run yet.** As of the Task 1 documentation commit, the TypeScript project, Python build pipeline, and test harnesses do not exist yet (they are created by Phase 1 Tasks 2-4). No `npm run typecheck`, `node --test`, `python3 -m pytest`, `python3 build_pack.py`, CI/BDS run, or playtest has been executed. No `dist/PrismSculpt.mcaddon` artifact exists yet.
+**No automated build/test gates have run yet.** As of the Task 1 documentation commit and the 2026-12-27 architecture amendment docs sync, the TypeScript project, Python build pipeline, and test harnesses do not exist yet (they are created by Phase 1 Tasks 2-4). No `npm run typecheck`, `node --test`, `python3 -m pytest`, `python3 build_pack.py`, CI/BDS run, or playtest has been executed. No `dist/PrismSculpt.mcaddon` artifact exists yet. The amendment was architecture/documentation-only; its checks below are documentation checks, not code/build/CI/playtest results.
 
 ## Automated test / gate log
 
@@ -24,6 +24,18 @@ Record only commands actually executed and outputs actually observed. Never fabr
 | 2026-12-27 | Cross-document consistency (product name, namespace `prismsculpt:`, `PrismSculpt_BP`/`PrismSculpt_RP`, `PrismSculpt.mcaddon`, API `2.0.0`, `min_engine_version [1, 21, 90]`, commands, Phase 1-only status, required source URLs/declarations, four playtest statuses) | PASS | Custom Python doc-consistency check returned 0 errors; documentation check only, not a build/code test |
 | 2026-12-27 | `git diff --check` | PASS | Clean on staged Task 1 files (no whitespace errors/conflict markers) |
 | 2026-12-27 | `.gitignore` keeps durable files tracked and ignores build/dependency/scratch paths | PASS | `git check-ignore` confirmed `.agent-state/`, `docs/`, `config/` not ignored; `node_modules/`, `dist/`, `.superpowers/` ignored |
+
+## Architecture amendment documentation checks (2026-12-27, docs only)
+
+| Date (UTC) | Check | Result | Notes |
+| --- | --- | --- | --- |
+| 2026-12-27 | Master prompt + repo docs contain amendment terms (runtime registry vs verified colour DB, `BlockTypes.getAll()`/`get()`/`BlockType.id`, orthogonal states, conservative classification, colour gating, offline/no-remote-claim, updated phases/checkpoints/acceptance/docs) | PASS | Python text-consistency check over prompt and 13 repo docs (0 errors after check needles aligned with wording) |
+| 2026-12-27 | `docs/DATA_SCHEMAS.md` and `docs/TESTING.md` exist and are non-empty | PASS | 163 and 89 lines; architecture/design contracts only |
+| 2026-12-27 | `git diff --check` | PASS | Clean on amended docs/state files; no whitespace errors or conflict markers |
+| 2026-12-27 | No code/build/test/config/workflow files added or modified by amendment | PASS | `git status` shows only docs, `AGENTS.md`, `KICKOFF_PROMPT.md`, `PLAN.md`, `README.md`, `.agent-state/*`; no `src/`, `tests/`, `build_pack.py`, `package.json`, workflow |
+| 2026-12-27 | OpenCode-MEM updated and readback confirmed | PASS | `mem_save` created IDs 66 (architecture/runtime-block-registry-separation) and 67 (handoff/phase-1-state) under project `prismsculpt`; `mem_context` readback returned both records |
+
+These are documentation verification checks only. No automated build/test gate, CI/BDS run, or playtest has been executed.
 
 ## Phase 1 verification gate
 

@@ -41,20 +41,27 @@ The following members were inspected in the installed stable 2.0.0 declaration f
 - `Dimension.getBlockFromRay`
 - `spawnParticle` (dimension-level particle spawning)
 - `BlockPermutation.resolve`, `BlockPermutation.getAllStates`
+- `BlockTypes.getAll(): BlockType[]` (returns all available block types)
+- `BlockTypes.get(typeName: string): BlockType | undefined` (returns a block type or `undefined` when unavailable)
+- `BlockType.id: string` (canonical block identifier)
 - `ActionFormData`
 - `ModalFormData`
 - `world.afterEvents.itemUse`
 - `world.beforeEvents.itemUse`
 
-These capabilities are **not gameplay shipped in Phase 1**. Phase 1 uses only `system.run` for a boot log and imports the form classes to type-check the adapter factories; world mutation, jobs, structures, raycasts, particles, events, and forms UI belong to later authorized phases per `PLAN.md`.
+Block discovery evidence (checked 2026-12-27 in the installed `@minecraft/server@2.0.0` declaration file and corroborated by Microsoft Learn stable docs): `BlockTypes.getAll()` and `BlockTypes.get()` exist, and the pinned `BlockType` exposes `id` only for the identifier/type information used by PrismSculpt; Microsoft Learn also lists `localizationKey`, but neither declaration exposes broad full-cube, safe-to-replace, gravity, interactivity, or state-family capability metadata. PrismSculpt must not assume those capabilities from `BlockType`; metadata/capability verification must come only from verified stable APIs or trusted bundled metadata, and unknown classification remains explicitly unknown. Discovery results are passed as normalized plain descriptors from `src/adapter/bedrockApi.ts` to pure `src/blocks/*` modules.
+
+These capabilities are **not gameplay shipped in Phase 1**. Phase 1 uses only `system.run` for a boot log and imports the form classes to type-check the adapter factories; world mutation, jobs, structures, raycasts, particles, events, runtime block discovery/registry, and forms UI belong to later authorized phases per `PLAN.md`. The runtime block-registry foundation is Phase 2 work; registry-backed selector/catalogue and colour features are Phase 3-4 work.
 
 ## 4. Known API limitations
 
 - **No operator-level player API in 2.0.0:** there is no `isOp` or equivalent operator-permission member on `Player` in `@minecraft/server@2.0.0`. Phase 2 permission checks must use documented supported checks such as `Player.getGameMode() === GameMode.Creative` (plus other verified stable checks if needed). Do not invent an op check or silently substitute a beta API.
 - **Structure operations are Script API only:** "Memory Undo" means Bedrock's documented in-memory structure save mode (`StructureSaveMode.Memory`) through `world.structureManager`; there is no direct native/C++ access.
 - **Forms are submit-driven:** `ModalFormData` applies values on submit; there is no live world mutation while a slider is dragged.
-- **No runtime texture pixel access:** palette values (Phase 3) must be derived at build time from documented, reproducible sources; no palette values exist or are fabricated in Phase 1.
-- **Artifact names:** the combined preview artifact is `dist/PrismSculpt.mcaddon` (packs `PrismSculpt_BP` and `PrismSculpt_RP`, namespace prefix `prismsculpt:`). No `.mcaddon` has been built yet at the Task 1 stage.
+- **No runtime texture pixel access:** palette values (Phase 3) must be derived at build time from documented, reproducible sources; no palette values exist or are fabricated in Phase 1. The compiled verified colour database is separate from the runtime block registry: a block discoverable through `BlockTypes.getAll()` does not gain verified colour/roughness/variance/emission data, and `color_unverified` blocks are excluded from colour-critical calculations by default.
+- **Limited `BlockType` metadata in 2.0.0:** enumeration gives block type availability and canonical IDs, not complete gameplay/capability metadata. Do not infer full-cube, safe-replacement, gravity, interactivity, or Shape-Lock compatibility from identifiers/display names; unsupported features must fail safely.
+- **No block-discovery network path:** runtime discovery cannot use beta/experimental/undocumented APIs, unsupported networking, external services, or a companion server. No remote colour-data delivery mechanism is implemented or claimed; a versioned colour-data format may be architected only as an offline-first future extension unless a genuinely supported secure delivery mechanism is identified and approved.
+- **Artifact names:** the combined preview artifact is `dist/PrismSculpt.mcaddon` (packs `PrismSculpt_BP` and `PrismSculpt_RP`, namespace prefix `prismsculpt:`). No `.mcaddon` has been built yet at the Task 1/amendment stage.
 - **Compatibility stop rule:** if a required API is unavailable, removed, or incompatible in the pinned stable versions, record the precise blocker in `.agent-state/BLOCKERS.md`, propose the smallest stable-only correction, and ask the developer before changing the locked API contract. Never silently switch to beta, a different major API, or experimental toggles.
 - Any future TypeScript `skipLibCheck` use must be documented with why it is required for third-party declarations and must not hide errors in authored source.
 
@@ -69,9 +76,11 @@ These capabilities are **not gameplay shipped in Phase 1**. Phase 1 uses only `s
 - `@minecraft/server` 2.0.0 on npm: https://www.npmjs.com/package/@minecraft/server/v/2.0.0
 - `@minecraft/server-ui` 2.0.0 on npm: https://www.npmjs.com/package/@minecraft/server-ui/v/2.0.0
 - Microsoft Learn stable `@minecraft/server` API reference: https://learn.microsoft.com/en-us/minecraft/creator/scriptapi/minecraft/server/minecraft-server?view=minecraft-bedrock-stable
+- Microsoft Learn stable `BlockTypes` reference: https://learn.microsoft.com/en-us/minecraft/creator/scriptapi/minecraft/server/blocktypes?view=minecraft-bedrock-stable
+- Microsoft Learn stable `BlockType` reference: https://learn.microsoft.com/en-us/minecraft/creator/scriptapi/minecraft/server/blocktype?view=minecraft-bedrock-stable
 - Mojang Creator Tools `add-script` skill (API-to-engine version mapping): https://raw.githubusercontent.com/Mojang/minecraft-creator-tools/main/plugins/minecraft/skills/add-script/SKILL.md
 - Official BDS download links endpoint: https://net-secondary.web.minecraft-services.net/api/v1.0/download/links
 
 ## 7. Preflight environment (reference only, not a test result)
 
-Observed on 2026-12-27 in the Termux environment: git 2.56.1, Node v24.22.3, npm 12.2.3, Python 3.14.10, pytest 9.0.2 (project requirements pin `pytest==9.2.0`), gh 2.106.0 authenticated as `AgentNex`, no Git remote configured. No build, test suite, CI run, or playtest has been executed at the Task 1 documentation stage; see `.agent-state/TEST_RESULTS.md`.
+Observed on 2026-12-27 in the Termux environment: git 2.56.1, Node v24.22.3, npm 12.2.3, Python 3.14.10, pytest 9.0.2 initially observed and locally upgraded to project pin 9.2.0, gh 2.106.0 authenticated as `AgentNex`, no Git remote configured. No build, test suite, CI run, or playtest has been executed at the Task 1/amendment documentation stage; see `.agent-state/TEST_RESULTS.md`.

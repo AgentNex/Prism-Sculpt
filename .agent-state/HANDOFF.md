@@ -1,6 +1,6 @@
 # Handoff
 
-**As of:** 2026-12-27, after Phase 1 Task 1 (commit on branch `phase-1`). Read `AGENTS.md`, `PLAN.md`, and this file at the start of every session; then `CURRENT_STATE.md`, `PROGRESS.md`, `DECISIONS.md`, `TEST_RESULTS.md`, `BLOCKERS.md`, and `PLAYTESTS.md` as needed. Reconcile with OpenCode-MEM (`opencode-mem`) when available.
+**As of:** 2026-12-27, after Phase 1 Task 1 (commit `39dc329` on branch `phase-1`) and the **architecture amendment documentation sync** (Automatic Runtime Block Discovery, Registration & Self-Expanding Block Library; docs/state/master-prompt only). Read `AGENTS.md`, `PLAN.md`, and this file at the start of every session; then `CURRENT_STATE.md`, `PROGRESS.md`, `DECISIONS.md`, `TEST_RESULTS.md`, `BLOCKERS.md`, and `PLAYTESTS.md` as needed. For architecture/testing contracts also read `docs/ARCHITECTURE.md`, `docs/API_COMPATIBILITY.md`, `docs/DATA_SCHEMAS.md`, and `docs/TESTING.md`. Reconcile with OpenCode-MEM (`opencode-mem`) when available.
 
 ## Compact state
 
@@ -10,8 +10,10 @@
 - **Phase:** Phase 1 (Wave 1) **IN PROGRESS**; authorized wave = Wave 1 only; Phase 2 NOT AUTHORIZED
 - **Next gate:** complete Phase 1 local verification; resume point = end of Task 4
 - **Next task:** **Task 2** - TypeScript/Node scaffold, strict compiler config, adapter boundary, and first real Node test
-- **Locked contract:** TypeScript strict + esbuild, Python 3 stdlib `build_pack.py`, Node.js LTS (`>=24`) + npm only, `@minecraft/server@2.0.0`, `@minecraft/server-ui@2.0.0`, dev pins `typescript@5.9.3`, `esbuild@0.28.2`, `@minecraft/vanilla-data@1.21.90`, `pytest==9.2.0`, `min_engine_version [1, 21, 90]`, BDS `1.26.71.1`, preview default (`--mode release` fails in Phase 1), palette deferred to Phase 3
-- **Framework/plan files:** `PLAN.md` and `assets/pack_icon.png` are controller/base-commit files - do not modify either during Phase 1 tasks.
+- **Locked contract:** TypeScript strict + esbuild, Python 3 stdlib `build_pack.py`, Node.js LTS (`>=24`) + npm only, `@minecraft/server@2.0.0`, `@minecraft/server-ui@2.0.0`, dev pins `typescript@5.9.3`, `esbuild@0.28.2`, `@minecraft/vanilla-data@1.21.90`, `pytest==9.2.0`, `min_engine_version [1, 21, 90]`, BDS `1.26.71.1`, preview default (`--mode release` fails in Phase 1), verified palette compilation deferred to Phase 3
+- **Architecture amendment (2026-12-27, docs/architecture only):** runtime block discovery/self-expanding registry separate from immutable compiled verified colour database. Discovery uses verified stable `BlockTypes.getAll()`/`BlockTypes.get()` (`@minecraft/server@2.0.0` confirms both + `BlockType.id`; no broad capability metadata) through `src/adapter/bedrockApi.ts`; pure planned `src/blocks/{types,discovery,registry,metadata,classification,compatibility,library}.ts`; orthogonal states `discovered`, `registered`, `metadata_verified`, `color_verified`, `color_unverified`, `unsupported`, `unavailable`; conservative classification; never fabricate colour/properties; colour-critical features accept only `color_verified` candidates and exclude `color_unverified` by default; offline-first; no remote colour delivery claim. **Not implemented in Phase 1.**
+- **Amended phase dependencies:** Phase 2 adapter discovery probes + pure registry foundation before dependent selector/colour UI completion; Phase 3 verified palette compiler + registry-backed catalogue/colour features; Phase 4 registry-backed selectors/tools with capability checks; Phase 5 large-registry/discovery/offline/recovery/performance; Phase 6 final acceptance (discover/register unbundled block at runtime, expose searchable/filterable without rebuild, remain `color_unverified` and excluded from colour math).
+- **Framework/plan files:** `assets/pack_icon.png` is a base-commit file - do not modify during Phase 1 tasks. `PLAN.md` was synced by the controller for the architecture amendment (docs/architecture only) and remains controller-maintained; do not alter Phase 1 task scope.
 
 ## Files added by Task 1
 
@@ -31,22 +33,28 @@
 - `.agent-state/HANDOFF.md`
 - `.gitignore`
 
-Unchanged base files: `PLAN.md`, `assets/pack_icon.png`. No source, build, test, config, or workflow files exist yet.
+## Files added/changed by architecture amendment sync (docs/state only)
+
+- Master prompt at `/data/data/com.termux/files/home/PrismSculpt_Prompt.md` (outside repo).
+- New: `docs/DATA_SCHEMAS.md`, `docs/TESTING.md`.
+- Synced: `AGENTS.md`, `PLAN.md`, `KICKOFF_PROMPT.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/API_COMPATIBILITY.md`, `docs/ANDROID_INSTALL.md`, `docs/TOOL_REFERENCE.md`, and `.agent-state/{CURRENT_STATE,DECISIONS,PROGRESS,TEST_RESULTS,PLAYTESTS,HANDOFF}.md` (see `TEST_RESULTS.md` for exact documentation checks).
+- OpenCode-MEM updated and read back: project `prismsculpt`, memory IDs 66 (architecture decision) and 67 (Phase 1 state/handoff).
+- No source, build, test, config, or workflow files exist yet; amendment added none.
 
 ## Honest status (no unverified claims)
 
-- **Tests/build:** no automated tests or gates have run yet; no `dist/PrismSculpt.mcaddon` built yet. Task 1 checks were documentation-only (file existence/content/consistency and `git diff --check`; see `TEST_RESULTS.md`).
+- **Tests/build:** no automated tests or gates have run yet; no `dist/PrismSculpt.mcaddon` built yet. Task 1 and amendment-sync checks were documentation-only (file existence/content/consistency and `git diff --check`; see `TEST_RESULTS.md`). The amendment sync is not a code/test/CI/playtest result.
 - **CI:** **no CI yet and no CI run.** `.github/workflows/bedrock-ci.yml` will be created in Task 4. No Git remote is configured, so actual GitHub Actions/BDS execution is blocked (B-001 in `BLOCKERS.md`) and requires developer approval to create/configure a remote; never claim CI passed.
 - **Playtests:** no playtest requested; all four checkpoints `NOT REACHED`/`PENDING` (`PLAYTESTS.md`).
 - **Artifact:** none yet.
-- **Phase 1 preview limitation:** once built, Phase 1 ships only a scaffold + minimal preview that logs `PrismSculpt: initialized phase=1 preview`; zero player-facing tools/items/menus, no editing UI, no palette.
+- **Phase 1 preview limitation:** once built, Phase 1 ships only a scaffold + minimal preview that logs `PrismSculpt: initialized phase=1 preview`; zero player-facing tools/items/menus, no runtime block discovery/registry/catalogue, no editing UI, no palette. The amendment is documentation/architecture only and authorizes no Phase 2 implementation.
 
-## Next exact action: Phase 1 Task 2
+## Next exact action: Phase 1 Task 2 (unchanged; architecture amendment did not start code work)
 
-Follow `PLAN.md` Task 2 (TDD required):
+Follow `PLAN.md` Task 2 (TDD required), keeping the amended architecture docs as binding context (no discovery/registry implementation in Phase 1):
 
 1. Create `package.json` (`"name": "prismsculpt"`, `"private": true`, `"type": "module"`, `"version": "0.1.0"`, engines Node `>=24`, exact dev pins, scripts `typecheck`, `build:test`, `test:node`, `test`, `build`), generate/commit `package-lock.json` with npm.
 2. Create `tsconfig.json` and `tsconfig.test.json` with the exact strict options in `PLAN.md`.
 3. Write `tests/unit/config.test.mjs` first (TDD), see it fail, then implement `src/core/config.ts`, `src/adapter/bedrockApi.ts`, `src/main.ts` per `PLAN.md` exact values.
 4. Run `npm run typecheck`, `npm run build:test`, `node --test`, `npm run test:node`; record real outputs in `TEST_RESULTS.md` and update `PROGRESS.md`/state at milestone.
-5. Then proceed to Task 3 and Task 4 within Phase 1 only. After Task 4, the controller runs the Phase 1 verification gate, updates `.agent-state/*` + OpenCode-MEM, commits on `phase-1`, delivers the Phase 1 report, and stops. Do not start Phase 2 without an explicit developer `CONTINUE`.
+5. Then proceed to Task 3 and Task 4 within Phase 1 only. After Task 4, the controller runs the Phase 1 verification gate, updates `.agent-state/*` + OpenCode-MEM, commits on `phase-1`, delivers the Phase 1 report, and stops. Do not start Phase 2 (including runtime block discovery/registry foundation) without an explicit developer `CONTINUE`.
