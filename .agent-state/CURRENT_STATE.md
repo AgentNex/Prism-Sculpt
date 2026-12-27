@@ -2,22 +2,23 @@
 
 - **Product:** PrismSculpt (`prismsculpt:` namespace)
 - **Repository root:** `/data/data/com.termux/files/home/PrismSculpt` (new repository, base commit `9a7d63a`)
-- **Branch:** `phase-1`
+- **Remote:** `origin` -> `https://github.com/AgentNex/Prism-Sculpt.git`; public repository `https://github.com/AgentNex/Prism-Sculpt` (created 2026-12-27 with explicit developer approval; GitHub slug for "Prism Sculpt")
+- **Branch:** `phase-1` (also push `main` current at phase completion)
 - **Phase:** Phase 1 (Wave 1) - **IN PROGRESS**
 - **Authorized wave:** Wave 1 only (Phase 1)
 - **Phase 2:** NOT AUTHORIZED (requires explicit developer `CONTINUE` after the Phase 1 report)
 - **Next gate:** complete Phase 1 local verification (Phase 1 Tasks 2-4 plus the full local gate, deterministic preview build verification, state/memory update, phase report)
 - **Resume point:** end of Task 4
-- **Last completed task:** Task 1 - Durable documentation and project-state contract (commit `39dc329` on `phase-1`), followed by the **2026-12-27 architecture amendment documentation sync** (docs/state/master-prompt only; not an implementation task; no Phase 1 scope change).
+- **Last completed task:** Task 1 - Durable documentation and project-state contract (commit `39dc329` on `phase-1`), followed by the **2026-12-27 architecture amendment documentation sync** (docs/state/master-prompt only) and the **2026-12-27 public GitHub repository/CI-policy setup** (docs/state only; not an implementation task; no Phase 1 scope change).
 - **Architecture amendment:** Automatic Runtime Block Discovery, Registration & Self-Expanding Block Library is now integrated into `PrismSculpt_Prompt.md`, `AGENTS.md`, `PLAN.md`, `KICKOFF_PROMPT.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/API_COMPATIBILITY.md`, `docs/DATA_SCHEMAS.md`, `docs/TESTING.md`, `docs/ANDROID_INSTALL.md`, `docs/TOOL_REFERENCE.md`, and `.agent-state/*`. Runtime block registry is separate from immutable compiled verified colour database; discovery via verified stable `BlockTypes.getAll()`/`BlockTypes.get()` + safe probes behind adapter; orthogonal states; no fabricated colour/properties; colour-critical features exclude `color_unverified` by default; offline-only, no remote colour delivery claim. **No code/tests/config/workflow modified or implemented by amendment.**
 - **Amended phase dependencies:** Phase 2 = adapter discovery probes + pure `src/blocks/*` registry foundation before dependent selector/colour UI completion; Phase 3 = verified palette compiler + registry-backed catalogue/colour features with `color_unverified` exclusion; Phase 4 = all selectors/catalogues/tools through shared registry + capability checks; Phase 5 = large-registry/discovery/offline/recovery/performance evidence; Phase 6 = final acceptance (unbundled block discovered/registered/exposed searchable/filterable without rebuild, remains `color_unverified`, excluded from colour math).
 - **Next task:** Task 2 - TypeScript/Node scaffold, strict compiler config, adapter boundary, and first real Node test
 - **Remaining Phase 1 tasks:** Task 2, Task 3, Task 4 (see `PROGRESS.md` and `PLAN.md`)
 - **Artifact:** not built yet; `dist/PrismSculpt.mcaddon` does not exist yet
 - **Automated tests/build gates:** none run yet (see `TEST_RESULTS.md`)
-- **CI / BDS:** not configured or run yet; no Git remote configured (external blocker B-001 in `BLOCKERS.md`)
+- **CI / BDS:** public GitHub remote is configured, but `.github/workflows/bedrock-ci.yml` is created in Phase 1 Task 4 and no GitHub Actions/BDS run has occurred yet. Only an observed run counts as CI evidence; B-001 (no remote) is resolved, CI remains NOT RUN. Standing instruction: push generated/changed files after every phase and update OpenCode-MEM via MCP (D-012).
 - **Playtests:** none requested; Checkpoints 1-4 are `NOT REACHED`/`PENDING` (see `PLAYTESTS.md`)
 - **Locked stack:** TypeScript + esbuild, Python 3 stdlib build (`build_pack.py`), Node.js LTS/npm only, `@minecraft/server@2.0.0`, `@minecraft/server-ui@2.0.0`, `min_engine_version [1, 21, 90]`, BDS `1.26.71.1`, default preview build
 - **Phase 1 scope reminder:** scaffold + minimal preview only; no editing tools yet; no palette data; release mode fails in Phase 1
-- **Memory:** OpenCode-MEM is exposed (namespace `opencode-mem`); reconciliation with `.agent-state/` is current — amendment records saved and read back under project `prismsculpt` as IDs 66 (`architecture/runtime-block-registry-separation`) and 67 (`handoff/phase-1-state`). Reconcile at session start and update with verified facts at milestones/phase end. Do not store secrets.
+- **Memory:** OpenCode-MEM is exposed (namespace `opencode-mem`); reconciliation with `.agent-state/` is current — amendment records IDs 66 (`architecture/runtime-block-registry-separation`) and 67 (`handoff/phase-1-state`), plus the public-repository/push/CI/memory policy record saved and read back under project `prismsculpt` (see `HANDOFF.md` for current IDs). Reconcile at session start and update with verified facts at milestones/phase end and whenever repo/CI facts change. Do not store secrets.
 - **Rule:** One explicit `CONTINUE` authorizes exactly one next wave. Feedback/review messages do not advance the phase. Stop after the Phase 1 report.

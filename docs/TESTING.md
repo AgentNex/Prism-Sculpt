@@ -9,7 +9,7 @@ All mandatory gates from `PrismSculpt_Prompt.md` Section 10 and `AGENTS.md` appl
 1. **Static:** `tsc --noEmit` (strict TypeScript; no `any`, fake declarations, or broad `@ts-ignore`).
 2. **Pure Node unit tests:** `npm run build:test` then `node --test`, with zero Minecraft imports in test targets.
 3. **Python tests:** `python3 -m pytest` for palette compiler/provenance/colour-data validation, manifests/UUIDs, archive integrity, and CI helpers.
-4. **BDS smoke CI:** `.github/workflows/bedrock-ci.yml` boots official pinned Linux BDS (`1.26.71.1`), mounts the built add-on in a disposable world, captures logs, and fails on scripting/manifest/startup errors. Actual CI status must be verified when a remote exists; no remote is configured now (blocker B-001).
+4. **BDS smoke CI:** `.github/workflows/bedrock-ci.yml` boots official pinned Linux BDS (`1.26.71.1`), mounts the built add-on in a disposable world, captures logs, and fails on scripting/manifest/startup errors. The public GitHub remote `https://github.com/AgentNex/Prism-Sculpt` is configured, but the workflow is created in Phase 1 Task 4; actual CI status must be verified from an observed GitHub Actions run (`gh run list`/`gh run watch`) and no CI run is claimed yet.
 5. **Manual Android playtests:** four milestone checkpoints, including the in-game discovery/catalogue procedure in Section 3 below. Never mark a checkpoint passed without the developer's explicit report.
 
 ## 2. Required automated coverage for runtime discovery/registry (Phases 2-6)
@@ -85,5 +85,5 @@ This is the repeatable manual procedure for developer playtests (Checkpoint 2 on
 ## 5. Current evidence status (honest)
 
 - **Automated gates/builds:** NOT RUN — Phase 1 Tasks 2-4 are pending; see `.agent-state/TEST_RESULTS.md`.
-- **CI/BDS:** NOT RUN — no Git remote configured (B-001); workflow not yet created.
+- **CI/BDS:** NOT RUN — public GitHub remote is configured (`AgentNex/Prism-Sculpt`), but the workflow is not yet created (Phase 1 Task 4) and no GitHub Actions run has happened.
 - **Playtests:** NOT REACHED / PENDING — no playtest requested. Documentation-only checks for the architecture amendment are recorded separately in `.agent-state/TEST_RESULTS.md` and are not gameplay test results.

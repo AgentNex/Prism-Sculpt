@@ -18,17 +18,18 @@ This plan is the actionable breakdown of `PrismSculpt_Prompt.md`. The prompt is 
 - Required local gates: `npm run typecheck` (`tsc --noEmit`), `npm run build:test` followed by `node --test`, `python3 -m pytest`, and `python3 build_pack.py`. Do not replace a gate with a no-op.
 - Phase gate: execute **Phase 1 only** in this run. Do not implement Phase 2+ features (job queue, undo, raycast, runtime block discovery/registry, tools, palette, forms workflow, brushes, clipboard). Do not leave TODO placeholders for advertized features. The architecture amendment authorizes no implementation in this run.
 - Phase dependencies after amendment: Phase 2 adds adapter discovery probes + pure `src/blocks/*` registry foundation before dependent selector/colour UI completion; Phase 3 adds verified palette compiler + registry-backed catalogue/colour features with default `color_unverified` exclusion; Phase 4 routes all selectors/catalogues/tools through the registry with capability checks; Phase 5 gathers discovery/registry performance, offline/recovery, large-registry and non-regression evidence; Phase 6 verifies final acceptance and docs.
-- Do not claim a test, CI run, playtest, or performance result that was not observed. No remote is configured; creating or pushing to a remote requires explicit developer approval.
+- Do not claim a test, CI run, playtest, or performance result that was not observed.
+- Repository/publication policy (explicit developer instruction 2026-12-27): the canonical public remote is `origin` -> `https://github.com/AgentNex/Prism-Sculpt.git` (`https://github.com/AgentNex/Prism-Sculpt`; GitHub names cannot contain spaces, so "Prism Sculpt" uses the allowed slug `Prism-Sculpt`). After every authorized phase, commit and push generated/changed code and docs to this same repository (and keep `main` current at phase completion). Never commit the developer-provided `PrismSculpt_Prompt.md` or other developer-provided prompt workflow guides. Use GitHub Actions CI/CD for required compile/typecheck/test/build/BDS checks whenever the workflow exists; only an observed run inspected via `gh run list`/`gh run watch` counts as CI evidence. Update OpenCode-MEM via the `opencode-mem` MCP server at milestones, phase boundaries, and whenever repo/CI/phase facts change, using verified facts only and no secrets.
 
 ## Verified Preflight Facts (2026-12-27)
 
 - Project root: `/data/data/com.termux/files/home/PrismSculpt` (new repository, branch `phase-1`; no prior PrismSculpt files or OpenCode-MEM records existed).
-- Toolchain: git 2.56.1, Node v24.22.3, npm 12.2.3, Python 3.14.10, pytest 9.0.2 initially observed and locally upgraded to project pin 9.2.0, gh 2.106.0 authenticated as `AgentNex`; no configured Git remote.
+- Toolchain: git 2.56.1, Node v24.22.3, npm 12.2.3, Python 3.14.10, pytest 9.0.2 initially observed and locally upgraded to project pin 9.2.0, gh 2.106.0 authenticated as `AgentNex`. At initial preflight no Git remote was configured; on 2026-12-27 the developer explicitly authorized and the controller created the public repo `https://github.com/AgentNex/Prism-Sculpt` with `origin` -> `https://github.com/AgentNex/Prism-Sculpt.git`.
 - Stable npm packages verified on registry: `@minecraft/server@2.0.0` and `@minecraft/server-ui@2.0.0` exist as stable releases. Installed declaration files were inspected: `StructureSaveMode.Memory`, `StructureManager.saveAs`/`place`/`createEmpty`, `system.runJob`/`clearJob`, `Dimension.heightRange`, `Dimension.getBlockFromRay`, `spawnParticle`, `BlockPermutation.resolve`/`getAllStates`, `ActionFormData`, `ModalFormData`, `world.afterEvents.itemUse`, and `world.beforeEvents.itemUse` exist. No `isOp`/operator-level player API exists in 2.0.0; Phase 2 permission checks must use documented supported checks such as `Player.getGameMode() === GameMode.Creative`, and that limitation must be documented.
 - Block discovery preflight (2026-12-27): installed `@minecraft/server@2.0.0` declarations expose `BlockTypes.get(typeName: string): BlockType | undefined`, `BlockTypes.getAll(): BlockType[]`, and `BlockType.id: string` (also `localizationKey` per official docs, not required/used as capability proof). `BlockType` exposes no full-cube/safe-replace/state-family/gravity/interactivity capability metadata in the pinned declaration; such metadata must remain unknown unless verified through stable APIs or trusted bundled metadata. Official stable docs: `https://learn.microsoft.com/en-us/minecraft/creator/scriptapi/minecraft/server/blocktypes?view=minecraft-bedrock-stable` and `https://learn.microsoft.com/en-us/minecraft/creator/scriptapi/minecraft/server/blocktype?view=minecraft-bedrock-stable`.
 - Official mapping (Mojang Creator Tools `add-script` skill) maps `@minecraft/server` 2.0.0 to first Minecraft release `1.21.90`, so `min_engine_version` is `[1, 21, 90]`.
 - Official BDS link endpoint `https://net-secondary.web.minecraft-services.net/api/v1.0/download/links` reports Linux stable `bedrock-server-1.26.71.1.zip` at `https://www.minecraft.net/bedrockdedicatedserver/bin-linux/bedrock-server-1.26.71.1.zip`; pin `1.26.71.1` in CI.
-- `OpenCode-MEM` is exposed under the tool namespace `opencode-mem`; available methods include `mem_context`, `mem_search`, `mem_save`, `mem_update`, `mem_list_projects`, `mem_stats`, `mem_session_start`, `mem_session_summary`, and `mem_session_end`. No `PrismSculpt` memory exists yet.
+- `OpenCode-MEM` is exposed under the tool namespace `opencode-mem`; available methods include `mem_context`, `mem_search`, `mem_save`, `mem_update`, `mem_list_projects`, `mem_stats`, `mem_session_start`, `mem_session_summary`, and `mem_session_end`. PrismSculpt memory is maintained under project `prismsculpt`; read it at session start and update at milestones/phase boundaries and when repo/CI facts change.
 
 ---
 
@@ -85,7 +86,7 @@ This amendment is integrated into `PrismSculpt_Prompt.md` and synced repository 
 - `.agent-state/DECISIONS.md`: record locked choices: TypeScript + esbuild, Python stdlib build, pinned API 2.0.0, min engine `[1,21,90]`, `phase-1` branch in new repo (no worktree because no prior work exists), default preview build, palette deferred to Phase 3.
 - `.agent-state/PROGRESS.md`: Phase 1 checklist with Task 1 marked done (after implementation), Tasks 2-4 pending; later phases not started.
 - `.agent-state/TEST_RESULTS.md`: header/table ready for entries; state no tests have run yet (do not fabricate).
-- `.agent-state/BLOCKERS.md`: external blocker — no Git remote configured; actual GitHub Actions/BDS run cannot be triggered without developer approval to create/configure a remote; local workflow/parser fixture verification is still required.
+- `.agent-state/BLOCKERS.md`: record the original no-Git-remote blocker, now resolved by D-012 (public `origin` configured with explicit developer approval); local workflow/parser fixture verification is still required and the real GitHub Actions run is recorded only after the Task 4 workflow exists and an actual run is observed.
 - `.agent-state/PLAYTESTS.md`: four checkpoints from the prompt, all `NOT REACHED`/`PENDING` (no playtest requested until Phase 2); never mark passed without developer report.
 - `.agent-state/HANDOFF.md`: compact state, branch, files, next task (Task 2), and honest no-CI-yet status.
 - `.gitignore`: ignore `node_modules/`, `build/`, `dist/`, `.pytest_cache/`, `__pycache__/`, `*.pyc`, `.superpowers/`, `.env`, `.DS_Store`, temp/log artifacts, while keeping committed config/docs/state files. Do not ignore `.agent-state/`.
@@ -178,7 +179,7 @@ This amendment is integrated into `PrismSculpt_Prompt.md` and synced repository 
 
 ## Task 4: BDS smoke helpers, fixture tests, GitHub Actions workflow, and Termux command wiring
 
-**Goal:** Provide a real headless Linux BDS smoke-test pipeline for CI, with parser unit tests, without claiming a CI run (no remote yet).
+**Goal:** Provide a real headless Linux BDS smoke-test pipeline for CI, with parser unit tests, and trigger it through GitHub Actions on the configured public remote; report only an actually observed run.
 
 **Files (create):**
 - `.github/workflows/bedrock-ci.yml`
@@ -213,7 +214,7 @@ This amendment is integrated into `PrismSculpt_Prompt.md` and synced repository 
 - Steps: `npm ci`; `python -m pip install -r requirements-dev.txt`; `npm run typecheck`; `npm run build:test`; `node --test`; `python -m pytest`; `python build_pack.py --mode preview`; inspect addon via Python? build already validates; `python tools/ci/run_bds_smoke.py --addon dist/PrismSculpt.mcaddon --bds-version "$BDS_VERSION" --logs-dir build/bds-logs --workdir build/bds` with env `BDS_VERSION: 1.26.71.1`; upload artifacts `dist/`, `build/bds-logs/` with `if: always()`, `if-no-files-found: warn`.
 - Workflow must be valid YAML and must not reference secrets.
 
-**Definition of Done:** Log parser fixture tests pass (good logs pass, each bad fixture fails for the right documented reason, harmless informational Scripting line passes); smoke helper unit tests pass; workflow file exists and pins BDS 1.26.71.1 and official endpoint; actual CI run is not claimed because no remote exists — record blocker in `.agent-state/BLOCKERS.md` and report it.
+**Definition of Done:** Log parser fixture tests pass (good logs pass, each bad fixture fails for the right documented reason, harmless informational Scripting line passes); smoke helper unit tests pass; workflow file exists and pins BDS 1.26.71.1 and official endpoint; push to the configured public remote `origin` and inspect the real GitHub Actions run via `gh run list`/`gh run watch`; record the observed run URL/ID and true status (or exact infrastructure failure) in `.agent-state/TEST_RESULTS.md`. Never claim CI passed unless the run was observed.
 
 ---
 
@@ -236,7 +237,7 @@ Then verify:
 - Run build twice and compare `.mcaddon` SHA-256 equality (determinism).
 - Ensure no forbidden files inside archive.
 - `git diff --check`; commit all Phase 1 work on `phase-1`.
-- Attempt remote/CI discovery only if a remote exists. No remote exists here, so report the exact blocker and do not claim CI passed.
+- Push the branch (and updated `main`) to `origin` (`AgentNex/Prism-Sculpt`); inspect the actual GitHub Actions run with `gh run list` and `gh run watch <RUN_ID> --exit-status`, and record observed run URL/ID/status. Never claim CI passed without observed evidence.
 - Update `.agent-state/*` and `OpenCode-MEM` with actual results, then produce the Phase 1 report and stop.
 
 ## Roadmap (Waves 2-6; not authorized yet; no Task headings)

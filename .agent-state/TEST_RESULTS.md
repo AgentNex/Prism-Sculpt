@@ -2,7 +2,7 @@
 
 Record only commands actually executed and outputs actually observed. Never fabricate results.
 
-**No automated build/test gates have run yet.** As of the Task 1 documentation commit and the 2026-12-27 architecture amendment docs sync, the TypeScript project, Python build pipeline, and test harnesses do not exist yet (they are created by Phase 1 Tasks 2-4). No `npm run typecheck`, `node --test`, `python3 -m pytest`, `python3 build_pack.py`, CI/BDS run, or playtest has been executed. No `dist/PrismSculpt.mcaddon` artifact exists yet. The amendment was architecture/documentation-only; its checks below are documentation checks, not code/build/CI/playtest results.
+**No automated build/test gates have run yet.** As of the Task 1 documentation commit, the 2026-12-27 architecture amendment docs sync, and the public-repository/CI-policy setup, the TypeScript project, Python build pipeline, and test harnesses do not exist yet (they are created by Phase 1 Tasks 2-4). No `npm run typecheck`, `node --test`, `python3 -m pytest`, `python3 build_pack.py`, CI/BDS run, or playtest has been executed. No `dist/PrismSculpt.mcaddon` artifact exists yet. The amendment and repository setup were architecture/documentation/policy steps only; their checks below are documentation/remote-setup checks, not code/build/CI/playtest results.
 
 ## Automated test / gate log
 
@@ -13,7 +13,7 @@ Record only commands actually executed and outputs actually observed. Never fabr
 | _pending_ | _Task 3_ | _`python3 -m pytest`_ | _NOT RUN_ | _pack builder/integrity tests_ |
 | _pending_ | _Task 3_ | _`python3 build_pack.py --mode preview`_ | _NOT RUN_ | _preview build, archive validation, SHA-256_ |
 | _pending_ | _Task 4_ | _BDS log parser/smoke fixture tests_ | _NOT RUN_ | _local fixtures; no BDS launch on Termux_ |
-| _pending_ | _CI_ | _GitHub Actions / BDS smoke_ | _NOT RUN - BLOCKED_ | _no Git remote configured; see `BLOCKERS.md` B-001_ |
+| _pending_ | _CI_ | _GitHub Actions / BDS smoke_ | _NOT RUN - WORKFLOW NOT CREATED_ | _public remote `AgentNex/Prism-Sculpt` configured 2026-12-27 (B-001 resolved); `.github/workflows/bedrock-ci.yml` is created in Task 4; no workflow/run exists yet_ |
 | _pending_ | _Playtests_ | _Android Checkpoints 1-4_ | _NOT REACHED / PENDING_ | _see `PLAYTESTS.md`_ |
 
 ## Documentation checks (Task 1)

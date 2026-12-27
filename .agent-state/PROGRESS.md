@@ -10,6 +10,10 @@ Progress ledger for PrismSculpt (product `PrismSculpt`, `prismsculpt:` namespace
 - [x] **Architecture amendment documentation sync (not a Phase 1 implementation task)** - **DONE (docs/state only)**
   - Integrated Automatic Runtime Block Discovery, Registration & Self-Expanding Block Library into master prompt + repo docs/state; added `docs/DATA_SCHEMAS.md` and `docs/TESTING.md`; synced `AGENTS.md`, `PLAN.md`, `KICKOFF_PROMPT.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/API_COMPATIBILITY.md`, `docs/ANDROID_INSTALL.md`, `docs/TOOL_REFERENCE.md`, `.agent-state/*`, and OpenCode-MEM.
   - No source/build/test/config/workflow files added or changed; Phase 1 remains scaffold-only; no phase advancement; runtime registry foundation is Phase 2 work.
+- [x] **Public GitHub repository, push/CI policy, and persistent OpenCode-MEM policy setup (not a Phase 1 implementation task)** - **DONE (docs/state + remote setup only)**
+  - Created public GitHub repository `https://github.com/AgentNex/Prism-Sculpt` with `origin` -> `https://github.com/AgentNex/Prism-Sculpt.git` on explicit developer approval; GitHub slug because names cannot contain spaces.
+  - Synced docs/state with D-012: push generated/changed files after every authorized phase, use GitHub Actions CI/CD when workflow/needed, exclude developer-provided prompt workflow guides, update OpenCode-MEM via MCP persistently.
+  - B-001 (no remote) resolved. No workflow exists yet (Phase 1 Task 4), so no CI/BDS run has occurred; no source/build/test/config/workflow files added or changed; Phase 1 scope unchanged.
 - [ ] **Task 2 - TypeScript/Node scaffold, strict compiler config, adapter boundary, and first real Node test** - **PENDING**
   - Expected files: `package.json`, `package-lock.json`, `tsconfig.json`, `tsconfig.test.json`, `src/main.ts`, `src/adapter/bedrockApi.ts`, `src/core/config.ts`, `tests/unit/config.test.mjs`.
 - [ ] **Task 3 - Deterministic Python build pipeline, manifests, pack icon, and integrity tests** - **PENDING**
@@ -18,7 +22,7 @@ Progress ledger for PrismSculpt (product `PrismSculpt`, `prismsculpt:` namespace
   - Expected files: `.github/workflows/bedrock-ci.yml`, `tools/__init__.py`, `tools/ci/__init__.py`, `tools/ci/inspect_bds_logs.py`, `tools/ci/run_bds_smoke.py`, `tests/python/test_bds_logs.py`, `tests/python/test_bds_smoke.py`, `tests/fixtures/bds/*`.
 - [ ] **Phase 1 verification gate (controller)** - **PENDING**
   - Clean install, `npm run typecheck`, `npm run build:test`, `node --test`, `python3 -m pytest`, `python3 build_pack.py --mode preview`, deterministic build check, archive inspection, `git diff --check`, state/OpenCode-MEM update, phase report.
-- **Phase 1 outcome:** not yet built or verified. No `dist/PrismSculpt.mcaddon` exists yet; no automated tests have run yet; CI has not run (no remote).
+- **Phase 1 outcome:** not yet built or verified. No `dist/PrismSculpt.mcaddon` exists yet; no automated tests have run yet; public remote is configured but no workflow/CI run exists yet.
 
 ## Phase 2 (Wave 2) - NOT STARTED (not authorized)
 

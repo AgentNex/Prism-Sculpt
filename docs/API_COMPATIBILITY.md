@@ -69,7 +69,7 @@ These capabilities are **not gameplay shipped in Phase 1**. Phase 1 uses only `s
 
 - Pinned BDS version: **`1.26.71.1`** (used by the Phase 1 Task 4 CI smoke test; never committed to the repository).
 - Official links endpoint: https://net-secondary.web.minecraft-services.net/api/v1.0/download/links returned Linux stable `bedrock-server-1.26.71.1.zip` at `https://www.minecraft.net/bedrockdedicatedserver/bin-linux/bedrock-server-1.26.71.1.zip` during preflight on 2026-12-27.
-- The CI smoke helper (Task 4) may only resolve/download from that official endpoint and must validate host, pinned version, filename, zip integrity, and safe extraction. Actual GitHub Actions/BDS runs cannot be triggered yet because no Git remote is configured (see `.agent-state/BLOCKERS.md`); no CI run is claimed.
+- The CI smoke helper (Task 4) may only resolve/download from that official endpoint and must validate host, pinned version, filename, zip integrity, and safe extraction. The public GitHub remote `https://github.com/AgentNex/Prism-Sculpt` is configured (2026-12-27), but the workflow is created in Task 4 and no GitHub Actions/BDS run has happened yet. Never claim CI passed without an observed run URL/ID and true status in `.agent-state/TEST_RESULTS.md`.
 
 ## 6. Official documentation and source links actually used
 
@@ -83,4 +83,4 @@ These capabilities are **not gameplay shipped in Phase 1**. Phase 1 uses only `s
 
 ## 7. Preflight environment (reference only, not a test result)
 
-Observed on 2026-12-27 in the Termux environment: git 2.56.1, Node v24.22.3, npm 12.2.3, Python 3.14.10, pytest 9.0.2 initially observed and locally upgraded to project pin 9.2.0, gh 2.106.0 authenticated as `AgentNex`, no Git remote configured. No build, test suite, CI run, or playtest has been executed at the Task 1/amendment documentation stage; see `.agent-state/TEST_RESULTS.md`.
+Observed on 2026-12-27 in the Termux environment: git 2.56.1, Node v24.22.3, npm 12.2.3, Python 3.14.10, pytest 9.0.2 initially observed and locally upgraded to project pin 9.2.0, gh 2.106.0 authenticated as `AgentNex`; no Git remote was configured at initial preflight, and on explicit developer approval the public remote `origin` -> `https://github.com/AgentNex/Prism-Sculpt.git` was created. No build, test suite, CI run, or playtest has been executed at the Task 1/amendment/repository-setup documentation stage; see `.agent-state/TEST_RESULTS.md`.

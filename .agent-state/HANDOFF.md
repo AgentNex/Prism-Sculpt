@@ -1,12 +1,12 @@
 # Handoff
 
-**As of:** 2026-12-27, after Phase 1 Task 1 (commit `39dc329` on branch `phase-1`) and the **architecture amendment documentation sync** (Automatic Runtime Block Discovery, Registration & Self-Expanding Block Library; docs/state/master-prompt only). Read `AGENTS.md`, `PLAN.md`, and this file at the start of every session; then `CURRENT_STATE.md`, `PROGRESS.md`, `DECISIONS.md`, `TEST_RESULTS.md`, `BLOCKERS.md`, and `PLAYTESTS.md` as needed. For architecture/testing contracts also read `docs/ARCHITECTURE.md`, `docs/API_COMPATIBILITY.md`, `docs/DATA_SCHEMAS.md`, and `docs/TESTING.md`. Reconcile with OpenCode-MEM (`opencode-mem`) when available.
+**As of:** 2026-12-27, after Phase 1 Task 1 (commit `39dc329` on branch `phase-1`), the **architecture amendment documentation sync**, and the **public GitHub repository/CI-policy setup** (docs/state policy only; not an implementation task). Read `AGENTS.md`, `PLAN.md`, and this file at the start of every session; then `CURRENT_STATE.md`, `PROGRESS.md`, `DECISIONS.md`, `TEST_RESULTS.md`, `BLOCKERS.md`, and `PLAYTESTS.md` as needed. For architecture/testing contracts also read `docs/ARCHITECTURE.md`, `docs/API_COMPATIBILITY.md`, `docs/DATA_SCHEMAS.md`, and `docs/TESTING.md`. Reconcile with OpenCode-MEM (`opencode-mem`) when available.
 
 ## Compact state
 
 - **Product / namespace:** PrismSculpt / `prismsculpt:`
 - **Packs / artifact:** `PrismSculpt_BP`, `PrismSculpt_RP` -> `dist/PrismSculpt.mcaddon` (plus optional `.mcpack` files)
-- **Repository:** `/data/data/com.termux/files/home/PrismSculpt`, branch `phase-1`, base commit `9a7d63a`; no Git remote configured
+- **Repository:** `/data/data/com.termux/files/home/PrismSculpt`, branch `phase-1`, base commit `9a7d63a`; public GitHub remote `origin` -> `https://github.com/AgentNex/Prism-Sculpt.git` (`https://github.com/AgentNex/Prism-Sculpt`), created 2026-12-27 with explicit developer approval (D-012)
 - **Phase:** Phase 1 (Wave 1) **IN PROGRESS**; authorized wave = Wave 1 only; Phase 2 NOT AUTHORIZED
 - **Next gate:** complete Phase 1 local verification; resume point = end of Task 4
 - **Next task:** **Task 2** - TypeScript/Node scaffold, strict compiler config, adapter boundary, and first real Node test
@@ -38,13 +38,21 @@
 - Master prompt at `/data/data/com.termux/files/home/PrismSculpt_Prompt.md` (outside repo).
 - New: `docs/DATA_SCHEMAS.md`, `docs/TESTING.md`.
 - Synced: `AGENTS.md`, `PLAN.md`, `KICKOFF_PROMPT.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/API_COMPATIBILITY.md`, `docs/ANDROID_INSTALL.md`, `docs/TOOL_REFERENCE.md`, and `.agent-state/{CURRENT_STATE,DECISIONS,PROGRESS,TEST_RESULTS,PLAYTESTS,HANDOFF}.md` (see `TEST_RESULTS.md` for exact documentation checks).
-- OpenCode-MEM updated and read back: project `prismsculpt`, memory IDs 66 (architecture decision) and 67 (Phase 1 state/handoff).
+- OpenCode-MEM updated and read back: project `prismsculpt`, memory IDs 66 (architecture decision) and 67 (Phase 1 state/handoff), plus repository/CI policy memory saved and read back during repository setup.
 - No source, build, test, config, or workflow files exist yet; amendment added none.
+
+## Public repository, push/CI policy, and OpenCode-MEM (2026-12-27 developer instruction)
+
+- **Public repo:** `https://github.com/AgentNex/Prism-Sculpt`; `origin` = `https://github.com/AgentNex/Prism-Sculpt.git`. GitHub repo names cannot contain spaces; `Prism-Sculpt` is the allowed slug for the requested "Prism Sculpt".
+- **Exclusion:** the developer-provided master prompt `/data/data/com.termux/files/home/PrismSculpt_Prompt.md` and any developer-provided prompt workflow guides are never committed/pushed. Generated repository docs/state/PLAN/AGENTS/KICKOFF are tracked and pushed.
+- **Standing instruction:** after every authorized phase and any requested generated-code/doc update, commit and push generated/changed files to this same repo; keep `main` current at phase completion; use GitHub Actions CI/CD for compile/typecheck/test/build/BDS checks whenever needed and available; only observed run URL/ID/status counts. Update OpenCode-MEM via the `opencode-mem` MCP server at milestones/phase boundaries and whenever repo/CI facts change, using verified facts only and no secrets.
+- **Current state:** repo and remote exist and are public; no `.github/workflows/bedrock-ci.yml` yet (Phase 1 Task 4), so no GitHub Actions/BDS run has occurred. CI/BDS remains NOT RUN (not a pass).
+- **Guardrail:** never create/configure a different remote, change visibility, or push elsewhere without new explicit developer approval.
 
 ## Honest status (no unverified claims)
 
 - **Tests/build:** no automated tests or gates have run yet; no `dist/PrismSculpt.mcaddon` built yet. Task 1 and amendment-sync checks were documentation-only (file existence/content/consistency and `git diff --check`; see `TEST_RESULTS.md`). The amendment sync is not a code/test/CI/playtest result.
-- **CI:** **no CI yet and no CI run.** `.github/workflows/bedrock-ci.yml` will be created in Task 4. No Git remote is configured, so actual GitHub Actions/BDS execution is blocked (B-001 in `BLOCKERS.md`) and requires developer approval to create/configure a remote; never claim CI passed.
+- **CI:** **no CI workflow and no CI run yet.** The public GitHub remote is configured (`AgentNex/Prism-Sculpt`), resolving the old no-remote blocker B-001. `.github/workflows/bedrock-ci.yml` will be created in Phase 1 Task 4 and run through GitHub Actions; until an actual run is observed via `gh run list`/`gh run watch`, record CI/BDS as NOT RUN and never claim it passed.
 - **Playtests:** no playtest requested; all four checkpoints `NOT REACHED`/`PENDING` (`PLAYTESTS.md`).
 - **Artifact:** none yet.
 - **Phase 1 preview limitation:** once built, Phase 1 ships only a scaffold + minimal preview that logs `PrismSculpt: initialized phase=1 preview`; zero player-facing tools/items/menus, no runtime block discovery/registry/catalogue, no editing UI, no palette. The amendment is documentation/architecture only and authorizes no Phase 2 implementation.
@@ -57,4 +65,4 @@ Follow `PLAN.md` Task 2 (TDD required), keeping the amended architecture docs as
 2. Create `tsconfig.json` and `tsconfig.test.json` with the exact strict options in `PLAN.md`.
 3. Write `tests/unit/config.test.mjs` first (TDD), see it fail, then implement `src/core/config.ts`, `src/adapter/bedrockApi.ts`, `src/main.ts` per `PLAN.md` exact values.
 4. Run `npm run typecheck`, `npm run build:test`, `node --test`, `npm run test:node`; record real outputs in `TEST_RESULTS.md` and update `PROGRESS.md`/state at milestone.
-5. Then proceed to Task 3 and Task 4 within Phase 1 only. After Task 4, the controller runs the Phase 1 verification gate, updates `.agent-state/*` + OpenCode-MEM, commits on `phase-1`, delivers the Phase 1 report, and stops. Do not start Phase 2 (including runtime block discovery/registry foundation) without an explicit developer `CONTINUE`.
+5. Then proceed to Task 3 and Task 4 within Phase 1 only. After Task 4, the controller runs the Phase 1 verification gate, updates `.agent-state/*` + OpenCode-MEM, commits on `phase-1`, pushes the phase branch and updated `main` to `origin` (`AgentNex/Prism-Sculpt`), verifies the push and any triggered GitHub Actions run, delivers the Phase 1 report, and stops. Do not start Phase 2 (including runtime block discovery/registry foundation) without an explicit developer `CONTINUE`.
