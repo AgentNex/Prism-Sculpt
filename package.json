@@ -1,0 +1,23 @@
+{
+  "name": "prismsculpt",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build:test": "tsc -p tsconfig.test.json",
+    "test:node": "npm run build:test && node --test",
+    "test": "npm run test:node",
+    "build": "python3 build_pack.py"
+  },
+  "devDependencies": {
+    "@minecraft/server": "2.0.0",
+    "@minecraft/server-ui": "2.0.0",
+    "@minecraft/vanilla-data": "1.21.90",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3"
+  }
+}
