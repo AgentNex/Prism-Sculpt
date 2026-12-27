@@ -36,6 +36,42 @@ def test_harmless_informational_scripting_line_passes():
     assert result.missing_markers == []
 
 
+@pytest.mark.parametrize(
+    "line",
+    [
+        "[Scripting] [PrismSculpt] Discovery: done (1507/1507 processed) | added 1507, updated 0, unchanged 0, unavailable 0, errors 0",
+        "[Scripting] Discovery summary: errors 0",
+        "[Scripting] Registry scan completed with 0 errors",
+    ],
+)
+def test_zero_error_count_in_informational_scripting_line_passes(line):
+    text = "\n".join(
+        [
+            "Server started.",
+            line,
+            "[PrismSculpt] PrismSculpt: initialized phase=2 preview",
+        ]
+    )
+    result = inspect_bds_logs.inspect_text(text, [MARKER])
+    assert result.ok is True
+    assert result.findings == []
+    assert result.missing_markers == []
+
+
+def test_nonzero_error_count_in_scripting_line_still_fails():
+    text = "\n".join(
+        [
+            "Server started.",
+            "[Scripting] Discovery summary: errors 2",
+            "[PrismSculpt] PrismSculpt: initialized phase=2 preview",
+        ]
+    )
+    result = inspect_bds_logs.inspect_text(text, [MARKER])
+    assert result.ok is False
+    assert codes(result) == ["script_error"]
+    assert result.findings[0].line == 2
+
+
 def test_bad_script_error_is_reported_with_line_number():
     result = inspect_bds_logs.inspect_text(read_fixture("bad-script-error.log"), [MARKER])
     assert result.ok is False

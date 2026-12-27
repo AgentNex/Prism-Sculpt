@@ -8,7 +8,8 @@ a) Scripting failures: any line containing ``[Scripting]`` whose text includes
    TypeError, ReferenceError, SyntaxError, RangeError, unhandled, rejection,
    reject, stack trace, cannot find module, failed/unable to load script.
    Harmless informational lines such as ``[Scripting] [INFO] Script engine
-   initialized`` pass.
+   initialized`` pass, as do zero-count summary lines such as ``errors 0`` or
+   ``0 errors``; nonzero counts still fail.
 b) Manifest/pack parse, rejection, or load failures: failed to load/parse a
    behavior/resource pack or manifest, invalid manifest/UUID/version/dependency,
    unknown dependency, pack rejected, content pack load failure, missing
@@ -38,6 +39,11 @@ SCRIPT_ERROR_RE = re.compile(
     r"\b(?:errors?|exceptions?|fail(?:ed|ure|ures)?|typeerror|referenceerror|"
     r"syntaxerror|rangeerror|unhandled|reject(?:ed|ion|ions)?|stack trace|"
     r"cannot find module|unable to load)\b",
+    re.IGNORECASE,
+)
+
+ZERO_ERROR_COUNT_RE = re.compile(
+    r"\b(?:0\s+errors?|errors?\s*[:=]?\s*0)\b",
     re.IGNORECASE,
 )
 
@@ -105,7 +111,8 @@ def inspect_text(
         stripped = line.strip()
         lowered = line.lower()
 
-        if "[scripting]" in lowered and SCRIPT_ERROR_RE.search(line):
+        script_error_text = ZERO_ERROR_COUNT_RE.sub("", line)
+        if "[scripting]" in lowered and SCRIPT_ERROR_RE.search(script_error_text):
             findings.append(
                 Finding(
                     line=line_number,
