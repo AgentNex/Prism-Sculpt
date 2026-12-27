@@ -1,0 +1,37 @@
+{
+  "product": "PrismSculpt",
+  "namespace": "prismsculpt",
+  "version": [0, 1, 0],
+  "minEngineVersion": [1, 21, 90],
+  "api": {
+    "server": "2.0.0",
+    "serverUi": "2.0.0"
+  },
+  "behaviorPack": {
+    "folder": "PrismSculpt_BP",
+    "name": "PrismSculpt BP",
+    "description": "PrismSculpt behavior pack - Phase 1 preview.",
+    "uuid": "7b64fe7b-d02c-47b3-9260-cd4464630abf",
+    "dataModuleUuid": "884eb08a-894a-4070-b2eb-23b7d5deb2e8",
+    "scriptModuleUuid": "8af49a83-8dad-4962-a336-e83436e2183a"
+  },
+  "resourcePack": {
+    "folder": "PrismSculpt_RP",
+    "name": "PrismSculpt RP",
+    "description": "PrismSculpt resource pack - Phase 1 preview.",
+    "uuid": "563333b9-df1f-47da-9849-b554996c05d0",
+    "resourcesModuleUuid": "120c7bcc-b474-4995-b402-e4642084a0e5"
+  },
+  "scriptEntry": "scripts/main.js",
+  "packIcon": "assets/pack_icon.png",
+  "moduleVersion": [1, 0, 0],
+  "outputs": {
+    "directory": "dist",
+    "addon": "PrismSculpt.mcaddon",
+    "behaviorPack": "PrismSculpt_BP.mcpack",
+    "resourcePack": "PrismSculpt_RP.mcpack"
+  },
+  "bds": {
+    "version": "1.26.71.1"
+  }
+}
