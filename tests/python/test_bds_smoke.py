@@ -33,6 +33,7 @@ REQUIRED_PROPERTIES = {
     "allow-list": "false",
     "enable-lan-visibility": "false",
     "content-log-file-enabled": "true",
+    "content-log-console-output-enabled": "true",
 }
 
 
@@ -315,6 +316,26 @@ def test_run_bds_process_works_with_relative_server_and_log_dirs(tmp_path, monke
     )
     assert result.ok is True, result.message
     assert (tmp_path / "logs" / "bds.log").is_file()
+
+
+def test_run_bds_process_copies_content_log_files_into_logs_dir(tmp_path):
+    server_dir = tmp_path / "server"
+    server_dir.mkdir()
+    write_fake_binary(
+        server_dir,
+        "import time\n"
+        "open('ContentLog2026-01-01_00-00-00.txt', 'w').write('content log line\\n')\n"
+        "print('Server started.', flush=True)\n"
+        "print('[PrismSculpt] PrismSculpt: initialized phase=1 preview', flush=True)\n"
+        "time.sleep(30)\n",
+    )
+    logs_dir = tmp_path / "logs"
+    result = run_bds_smoke.run_bds_process(
+        server_dir, logs_dir, ready_timeout=5.0, boot_window=0.2
+    )
+    assert result.ok is True, result.message
+    copied = logs_dir / "ContentLog2026-01-01_00-00-00.txt"
+    assert copied.read_text(encoding="utf-8") == "content log line\n"
 
 
 def test_run_bds_process_fails_when_marker_missing(tmp_path):

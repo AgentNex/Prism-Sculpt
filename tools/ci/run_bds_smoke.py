@@ -95,6 +95,7 @@ REQUIRED_SERVER_PROPERTIES: dict[str, str] = {
     "allow-list": "false",
     "enable-lan-visibility": "false",
     "content-log-file-enabled": "true",
+    "content-log-console-output-enabled": "true",
 }
 
 
@@ -555,6 +556,16 @@ def _read_log_text(path: Path) -> str:
         return ""
 
 
+def _copy_content_logs(server_root: Path, logs_root: Path) -> None:
+    """Copy BDS content-log files into the uploaded logs directory."""
+    for content_log in sorted(server_root.glob("ContentLog*.txt")):
+        if content_log.is_file():
+            try:
+                shutil.copy2(content_log, logs_root / content_log.name)
+            except OSError:
+                pass
+
+
 def _terminate_process_group(process: subprocess.Popen, grace: float = 5.0) -> bool:
     """Terminate the process group; returns True if SIGKILL escalation was needed."""
     if process.poll() is not None:
@@ -703,6 +714,7 @@ def run_bds_process(
     elif exit_code is None:
         exit_code = process.returncode
 
+    _copy_content_logs(server_root, logs_root)
     log_text = _read_log_text(log_path)
     inspection = inspect_text(log_text, expected)
     findings: list[Finding] = list(inspection.findings)
