@@ -1,0 +1,34 @@
+# Dependencies (never committed or shipped)
+node_modules/
+
+# Build and package outputs
+build/
+dist/
+*.tsbuildinfo
+
+# Python caches / local environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Agent harness scratch (durable state lives in .agent-state/, which is NOT ignored)
+.superpowers/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Logs and temporary artifacts
+*.log
+*.tmp
+*.temp
+logs/
+tmp/
+temp/
+
+# OS/editor clutter
+.DS_Store
+Thumbs.db

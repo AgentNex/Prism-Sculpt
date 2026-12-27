@@ -1,0 +1,77 @@
+# PrismSculpt API Compatibility
+
+Verified on 2026-12-27 during preflight. PrismSculpt targets **Minecraft Bedrock stable Script API only**. Beta, preview, `rc`, experimental packages, experimental world toggles, and `@minecraft/debug-utilities` are forbidden in the add-on.
+
+## 1. Exact pinned npm versions and registry evidence
+
+Runtime API packages (manifest module dependencies use the exact string `"2.0.0"`):
+
+| Package | Exact version | npm registry integrity (SRI) | Tarball |
+| --- | --- | --- | --- |
+| `@minecraft/server` | `2.0.0` | `sha512-X2LmT82eO0oCjOFaFgg6zoGenAUSyrG+YvIbe7/FSPj9hpMt4BtOIs7axoQUUvMx2NNbq8uEsnQadMMrDDBmUA==` | `https://registry.npmjs.org/@minecraft/server/-/server-2.0.0.tgz` |
+| `@minecraft/server-ui` | `2.0.0` | `sha512-K1xFK1OEJSNfIgyRElaoxDTW/nbEqjBp1YnUdyPCs4kGDglwoXNyFz3wzMOkvT04CJXSifZGcTJeWda4C6OkXw==` | `https://registry.npmjs.org/@minecraft/server-ui/-/server-ui-2.0.0.tgz` |
+
+Exact dev/test pins from `PLAN.md` (Task 2/3; dev-only, never shipped):
+
+| Package / requirement | Exact version | npm registry integrity (SRI) | Tarball / note |
+| --- | --- | --- | --- |
+| `@minecraft/vanilla-data` | `1.21.90` | `sha512-Ca983n2C4mYWb3X+f73k4jCzxnBoxh88VQD4o8wfHbTFujpkO/RCWkvRWSE7fGBxrLF391OvRigKONGJ6SreJQ==` | `https://registry.npmjs.org/@minecraft/vanilla-data/-/vanilla-data-1.21.90.tgz` |
+| `typescript` | `5.9.3` | `sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw==` | `https://registry.npmjs.org/typescript/-/typescript-5.9.3.tgz` |
+| `esbuild` | `0.28.2` | `sha512-HKVLS8dvII+xoKW9kmqxbRKrnWEXfJJr/FZhhJmiqIB0e053QNYFqOBouTMO/k5sID4MvCiUCvv8b9M4h32wIA==` | `https://registry.npmjs.org/esbuild/-/esbuild-0.28.2.tgz` |
+| `pytest` (Python) | `9.2.0` | n/a (PyPI; pinned in `requirements-dev.txt`) | Installed via `python3 -m pip install -r requirements-dev.txt` |
+
+Evidence method: `npm view <package>@<version> version dist.integrity dist.tarball` was run against the default npm registry on 2026-12-27 and returned the versions, SRI strings, and tarball URLs above. Preflight also confirmed on the npm registry that `@minecraft/server@2.0.0` and `@minecraft/server-ui@2.0.0` are stable releases, and inspected their installed `.d.ts` declaration files. `package.json` and `package-lock.json` will be created in Phase 1 Task 2 with these exact pins (no `^`/`~`), recording the same resolved integrity values in the lockfile.
+
+No floating ranges, beta, preview, `rc`, or experimental package versions are permitted for the API packages.
+
+## 2. Minimum engine version
+
+- Manifest `min_engine_version`: **`[1, 21, 90]`** (written as `[1, 21, 90]` in generated manifests).
+- Basis: the official Mojang Creator Tools `add-script` skill mapping states `@minecraft/server` `2.0.0` first ships in Minecraft release `1.21.90`.
+- Mapping source: https://raw.githubusercontent.com/Mojang/minecraft-creator-tools/main/plugins/minecraft/skills/add-script/SKILL.md
+
+## 3. Verified 2.0.0 declarations
+
+The following members were inspected in the installed stable 2.0.0 declaration files during preflight and are confirmed present for planning:
+
+- `StructureSaveMode.Memory`
+- `StructureManager.saveAs`, `StructureManager.place`, `StructureManager.createEmpty`
+- `system.runJob`, `system.clearJob`
+- `Dimension.heightRange`
+- `Dimension.getBlockFromRay`
+- `spawnParticle` (dimension-level particle spawning)
+- `BlockPermutation.resolve`, `BlockPermutation.getAllStates`
+- `ActionFormData`
+- `ModalFormData`
+- `world.afterEvents.itemUse`
+- `world.beforeEvents.itemUse`
+
+These capabilities are **not gameplay shipped in Phase 1**. Phase 1 uses only `system.run` for a boot log and imports the form classes to type-check the adapter factories; world mutation, jobs, structures, raycasts, particles, events, and forms UI belong to later authorized phases per `PLAN.md`.
+
+## 4. Known API limitations
+
+- **No operator-level player API in 2.0.0:** there is no `isOp` or equivalent operator-permission member on `Player` in `@minecraft/server@2.0.0`. Phase 2 permission checks must use documented supported checks such as `Player.getGameMode() === GameMode.Creative` (plus other verified stable checks if needed). Do not invent an op check or silently substitute a beta API.
+- **Structure operations are Script API only:** "Memory Undo" means Bedrock's documented in-memory structure save mode (`StructureSaveMode.Memory`) through `world.structureManager`; there is no direct native/C++ access.
+- **Forms are submit-driven:** `ModalFormData` applies values on submit; there is no live world mutation while a slider is dragged.
+- **No runtime texture pixel access:** palette values (Phase 3) must be derived at build time from documented, reproducible sources; no palette values exist or are fabricated in Phase 1.
+- **Artifact names:** the combined preview artifact is `dist/PrismSculpt.mcaddon` (packs `PrismSculpt_BP` and `PrismSculpt_RP`, namespace prefix `prismsculpt:`). No `.mcaddon` has been built yet at the Task 1 stage.
+- **Compatibility stop rule:** if a required API is unavailable, removed, or incompatible in the pinned stable versions, record the precise blocker in `.agent-state/BLOCKERS.md`, propose the smallest stable-only correction, and ask the developer before changing the locked API contract. Never silently switch to beta, a different major API, or experimental toggles.
+- Any future TypeScript `skipLibCheck` use must be documented with why it is required for third-party declarations and must not hide errors in authored source.
+
+## 5. Bedrock Dedicated Server (BDS) version
+
+- Pinned BDS version: **`1.26.71.1`** (used by the Phase 1 Task 4 CI smoke test; never committed to the repository).
+- Official links endpoint: https://net-secondary.web.minecraft-services.net/api/v1.0/download/links returned Linux stable `bedrock-server-1.26.71.1.zip` at `https://www.minecraft.net/bedrockdedicatedserver/bin-linux/bedrock-server-1.26.71.1.zip` during preflight on 2026-12-27.
+- The CI smoke helper (Task 4) may only resolve/download from that official endpoint and must validate host, pinned version, filename, zip integrity, and safe extraction. Actual GitHub Actions/BDS runs cannot be triggered yet because no Git remote is configured (see `.agent-state/BLOCKERS.md`); no CI run is claimed.
+
+## 6. Official documentation and source links actually used
+
+- `@minecraft/server` 2.0.0 on npm: https://www.npmjs.com/package/@minecraft/server/v/2.0.0
+- `@minecraft/server-ui` 2.0.0 on npm: https://www.npmjs.com/package/@minecraft/server-ui/v/2.0.0
+- Microsoft Learn stable `@minecraft/server` API reference: https://learn.microsoft.com/en-us/minecraft/creator/scriptapi/minecraft/server/minecraft-server?view=minecraft-bedrock-stable
+- Mojang Creator Tools `add-script` skill (API-to-engine version mapping): https://raw.githubusercontent.com/Mojang/minecraft-creator-tools/main/plugins/minecraft/skills/add-script/SKILL.md
+- Official BDS download links endpoint: https://net-secondary.web.minecraft-services.net/api/v1.0/download/links
+
+## 7. Preflight environment (reference only, not a test result)
+
+Observed on 2026-12-27 in the Termux environment: git 2.56.1, Node v24.22.3, npm 12.2.3, Python 3.14.10, pytest 9.0.2 (project requirements pin `pytest==9.2.0`), gh 2.106.0 authenticated as `AgentNex`, no Git remote configured. No build, test suite, CI run, or playtest has been executed at the Task 1 documentation stage; see `.agent-state/TEST_RESULTS.md`.

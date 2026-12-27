@@ -1,0 +1,21 @@
+# Current State
+
+- **Product:** PrismSculpt (`prismsculpt:` namespace)
+- **Repository root:** `/data/data/com.termux/files/home/PrismSculpt` (new repository, base commit `9a7d63a`)
+- **Branch:** `phase-1`
+- **Phase:** Phase 1 (Wave 1) - **IN PROGRESS**
+- **Authorized wave:** Wave 1 only (Phase 1)
+- **Phase 2:** NOT AUTHORIZED (requires explicit developer `CONTINUE` after the Phase 1 report)
+- **Next gate:** complete Phase 1 local verification (Phase 1 Tasks 2-4 plus the full local gate, deterministic preview build verification, state/memory update, phase report)
+- **Resume point:** end of Task 4
+- **Last completed task:** Task 1 - Durable documentation and project-state contract (committed on `phase-1`)
+- **Next task:** Task 2 - TypeScript/Node scaffold, strict compiler config, adapter boundary, and first real Node test
+- **Remaining Phase 1 tasks:** Task 2, Task 3, Task 4 (see `PROGRESS.md` and `PLAN.md`)
+- **Artifact:** not built yet; `dist/PrismSculpt.mcaddon` does not exist yet
+- **Automated tests/build gates:** none run yet (see `TEST_RESULTS.md`)
+- **CI / BDS:** not configured or run yet; no Git remote configured (external blocker B-001 in `BLOCKERS.md`)
+- **Playtests:** none requested; Checkpoints 1-4 are `NOT REACHED`/`PENDING` (see `PLAYTESTS.md`)
+- **Locked stack:** TypeScript + esbuild, Python 3 stdlib build (`build_pack.py`), Node.js LTS/npm only, `@minecraft/server@2.0.0`, `@minecraft/server-ui@2.0.0`, `min_engine_version [1, 21, 90]`, BDS `1.26.71.1`, default preview build
+- **Phase 1 scope reminder:** scaffold + minimal preview only; no editing tools yet; no palette data; release mode fails in Phase 1
+- **Memory:** OpenCode-MEM is exposed (namespace `opencode-mem`); reconcile with `.agent-state/` at session start and update with verified facts at milestones/phase end. Do not store secrets.
+- **Rule:** One explicit `CONTINUE` authorizes exactly one next wave. Feedback/review messages do not advance the phase. Stop after the Phase 1 report.
