@@ -6,7 +6,7 @@
 
 - **Product / namespace:** PrismSculpt / `prismsculpt:`
 - **Packs / artifact:** `PrismSculpt_BP`, `PrismSculpt_RP` -> `dist/PrismSculpt.mcaddon` (plus optional `.mcpack` files)
-- **Repository:** `/data/data/com.termux/files/home/PrismSculpt`, branch `phase-1`, base commit `9a7d63a`; public GitHub remote `origin` -> `https://github.com/AgentNex/Prism-Sculpt.git` (`https://github.com/AgentNex/Prism-Sculpt`), created 2026-12-27 with explicit developer approval (D-012)
+- **Repository:** `/data/data/com.termux/files/home/PrismSculpt`, branch `phase-1`, base commit `9a7d63a`; public GitHub remote `origin` -> `https://github.com/AgentNex/Prism-Sculpt.git` (`https://github.com/AgentNex/Prism-Sculpt`), created 2026-12-27 with explicit developer approval (D-012); default branch `main` (both `main` and `phase-1` pushed)
 - **Phase:** Phase 1 (Wave 1) **IN PROGRESS**; authorized wave = Wave 1 only; Phase 2 NOT AUTHORIZED
 - **Next gate:** complete Phase 1 local verification; resume point = end of Task 4
 - **Next task:** **Task 2** - TypeScript/Node scaffold, strict compiler config, adapter boundary, and first real Node test
@@ -46,7 +46,8 @@
 - **Public repo:** `https://github.com/AgentNex/Prism-Sculpt`; `origin` = `https://github.com/AgentNex/Prism-Sculpt.git`. GitHub repo names cannot contain spaces; `Prism-Sculpt` is the allowed slug for the requested "Prism Sculpt".
 - **Exclusion:** the developer-provided master prompt `/data/data/com.termux/files/home/PrismSculpt_Prompt.md` and any developer-provided prompt workflow guides are never committed/pushed. Generated repository docs/state/PLAN/AGENTS/KICKOFF are tracked and pushed.
 - **Standing instruction:** after every authorized phase and any requested generated-code/doc update, commit and push generated/changed files to this same repo; keep `main` current at phase completion; use GitHub Actions CI/CD for compile/typecheck/test/build/BDS checks whenever needed and available; only observed run URL/ID/status counts. Update OpenCode-MEM via the `opencode-mem` MCP server at milestones/phase boundaries and whenever repo/CI facts change, using verified facts only and no secrets.
-- **Current state:** repo and remote exist and are public; no `.github/workflows/bedrock-ci.yml` yet (Phase 1 Task 4), so no GitHub Actions/BDS run has occurred. CI/BDS remains NOT RUN (not a pass).
+- **Current state:** repo and remote exist and are public; default branch `main`; `main` and `phase-1` pushed (setup commit `cdfa06c`, with subsequent docs verification commits pushed as work proceeds). No `.github/workflows/bedrock-ci.yml` yet (Phase 1 Task 4), so no GitHub Actions/BDS run has occurred. CI/BDS remains NOT RUN (not a pass). `origin` verified as `https://github.com/AgentNex/Prism-Sculpt.git`; master prompt confirmed absent from GitHub file tree.
+- **OpenCode-MEM:** pinned policy ID **68** (`repository/github-push-ci-policy`) holds this standing repository/push/CI/memory policy; read it at session start so it persists across sessions. Existing handoff ID 67 and architecture ID 66 remain.
 - **Guardrail:** never create/configure a different remote, change visibility, or push elsewhere without new explicit developer approval.
 
 ## Honest status (no unverified claims)

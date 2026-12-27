@@ -2,7 +2,7 @@
 
 - **Product:** PrismSculpt (`prismsculpt:` namespace)
 - **Repository root:** `/data/data/com.termux/files/home/PrismSculpt` (new repository, base commit `9a7d63a`)
-- **Remote:** `origin` -> `https://github.com/AgentNex/Prism-Sculpt.git`; public repository `https://github.com/AgentNex/Prism-Sculpt` (created 2026-12-27 with explicit developer approval; GitHub slug for "Prism Sculpt")
+- **Remote:** `origin` -> `https://github.com/AgentNex/Prism-Sculpt.git`; public repository `https://github.com/AgentNex/Prism-Sculpt` (created 2026-12-27 with explicit developer approval; GitHub slug for "Prism Sculpt"; default branch `main`)
 - **Branch:** `phase-1` (also push `main` current at phase completion)
 - **Phase:** Phase 1 (Wave 1) - **IN PROGRESS**
 - **Authorized wave:** Wave 1 only (Phase 1)
@@ -20,5 +20,5 @@
 - **Playtests:** none requested; Checkpoints 1-4 are `NOT REACHED`/`PENDING` (see `PLAYTESTS.md`)
 - **Locked stack:** TypeScript + esbuild, Python 3 stdlib build (`build_pack.py`), Node.js LTS/npm only, `@minecraft/server@2.0.0`, `@minecraft/server-ui@2.0.0`, `min_engine_version [1, 21, 90]`, BDS `1.26.71.1`, default preview build
 - **Phase 1 scope reminder:** scaffold + minimal preview only; no editing tools yet; no palette data; release mode fails in Phase 1
-- **Memory:** OpenCode-MEM is exposed (namespace `opencode-mem`); reconciliation with `.agent-state/` is current — amendment records IDs 66 (`architecture/runtime-block-registry-separation`) and 67 (`handoff/phase-1-state`), plus the public-repository/push/CI/memory policy record saved and read back under project `prismsculpt` (see `HANDOFF.md` for current IDs). Reconcile at session start and update with verified facts at milestones/phase end and whenever repo/CI facts change. Do not store secrets.
+- **Memory:** OpenCode-MEM is exposed (namespace `opencode-mem`); reconciliation with `.agent-state/` is current — under project `prismsculpt`: ID 66 (`architecture/runtime-block-registry-separation`), ID 67 (`handoff/phase-1-state`), and pinned policy ID 68 (`repository/github-push-ci-policy`: public repo, push after every phase, GitHub Actions CI/CD, exclude developer prompt guide, update memory persistently). Reconcile at session start and update with verified facts at milestones/phase end and whenever repo/CI facts change. Do not store secrets.
 - **Rule:** One explicit `CONTINUE` authorizes exactly one next wave. Feedback/review messages do not advance the phase. Stop after the Phase 1 report.

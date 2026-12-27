@@ -37,6 +37,19 @@ Record only commands actually executed and outputs actually observed. Never fabr
 
 These are documentation verification checks only. No automated build/test gate, CI/BDS run, or playtest has been executed.
 
+## Repository setup and push checks (2026-12-27, docs/remote setup only)
+
+| Date (UTC) | Check | Result | Notes |
+| --- | --- | --- | --- |
+| 2026-12-27 | Create public GitHub repo and configure `origin` | PASS | `gh repo create AgentNex/Prism-Sculpt --public --source=. --remote=origin`; `gh repo view` reported `visibility: PUBLIC`, URL `https://github.com/AgentNex/Prism-Sculpt`; `git remote -v` matched `https://github.com/AgentNex/Prism-Sculpt.git` |
+| 2026-12-27 | Push generated repository files to `main` and `phase-1` | PASS | Setup commit `cdfa06c` pushed to both branches; `git ls-remote --heads origin` showed both at `cdfa06c09057a4b40c31036686e2ef17965c6d08`; `gh repo view` reported non-empty repo; default branch set/verified as `main` |
+| 2026-12-27 | Developer-provided master prompt excluded from public repo | PASS | `gh api repos/AgentNex/Prism-Sculpt/contents/PrismSculpt_Prompt.md` returned not found; recursive GitHub tree contained only generated repository files (no `PrismSculpt_Prompt.md`); `.gitignore` excludes harness scratch/build/deps/logs/secrets |
+| 2026-12-27 | OpenCode-MEM standing policy saved, pinned, and read back | PASS | Under project `prismsculpt`, `mem_save` created ID 68 (`repository/github-push-ci-policy`, type `policy`); `mem_pin` returned `pinned: true`; `mem_context` returned ID 68 pinned along with IDs 66 and 67 |
+| 2026-12-27 | `git diff --check` on repository setup docs/state | PASS | Clean before commit (no whitespace errors/conflict markers) |
+| 2026-12-27 | GitHub Actions workflow / BDS smoke run | NOT RUN — WORKFLOW NOT CREATED | `.github/workflows/bedrock-ci.yml` is Phase 1 Task 4; `gh run list --repo AgentNex/Prism-Sculpt` returned no runs; no CI success claimed |
+
+These are remote-setup/documentation checks only. No automated build/test gate, CI/BDS run, or playtest has been executed.
+
 ## Phase 1 verification gate
 
 Not yet reached. When Tasks 2-4 are complete, run from repository root and record each real result:
