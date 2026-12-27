@@ -1027,6 +1027,107 @@ test("undo and redo restore snapshots, move pointers only on success, and surfac
   assert.equal(freshRedo.code, "nothing_to_redo");
 });
 
+test("history operations are rejected while a fill is active and work after it finishes", () => {
+  const { engine, calls, snapshots } = createHarness({
+    engineOptions: { workSliceConfig: SINGLE_SLICE },
+  });
+  completeFill(engine, makeRequest({ bounds: { min: { x: 0, y: 0, z: 0 }, max: { x: 0, y: 0, z: 0 } }, label: "First" }));
+  const active = engine.startFill(
+    makeRequest({ bounds: { min: { x: 1, y: 0, z: 0 }, max: { x: 1, y: 0, z: 0 } }, label: "Second" }),
+  );
+  assert.equal(active.ok, true);
+  const placeBefore = calls.place.length;
+  const deleteBefore = calls.delete.length;
+  const entriesBefore = engine.history.getEntries().map((entry) => entry.id);
+
+  for (const operation of ["undo", "redo"]) {
+    const result = engine[operation]({ gameMode: "creative", dimensionId: OVERWORLD });
+    assert.equal(result.ok, false);
+    assert.equal(result.code, "fill_in_progress");
+    assert.match(result.message, /fill/i);
+  }
+  const preview = engine.previewHistory("undo", { gameMode: "creative", dimensionId: OVERWORLD });
+  assert.equal(preview.ok, false);
+  assert.equal(preview.code, "fill_in_progress");
+  const cleared = engine.clearHistory();
+  assert.equal(cleared.ok, false);
+  assert.equal(cleared.code, "fill_in_progress");
+  assert.equal(calls.place.length, placeBefore);
+  assert.equal(calls.delete.length, deleteBefore);
+  assert.deepEqual(engine.history.getEntries().map((entry) => entry.id), entriesBefore);
+  assert.equal(snapshots.has("prismsculpt:ps_tx_1_before"), true);
+  assert.equal(snapshots.has("prismsculpt:ps_tx_1_after"), true);
+  assert.equal(snapshots.has("prismsculpt:ps_tx_2_before"), true);
+
+  const { outcome } = driveToOutcome(engine);
+  assert.equal(outcome.ok, true);
+  const undone = engine.undo({ gameMode: "creative", dimensionId: OVERWORLD });
+  assert.equal(undone.ok, true);
+  assert.equal(undone.entry.id, "prismsculpt:ps_tx_2");
+  const clearedAfter = engine.clearHistory();
+  assert.equal(clearedAfter.ok, true);
+  assert.equal(engine.history.getEntries().length, 0);
+});
+
+test("history jobs preview without mutation, yield before applying, and report the finished result", () => {
+  const { engine, calls } = createHarness({
+    engineOptions: { workSliceConfig: SINGLE_SLICE },
+  });
+  completeFill(engine, makeRequest({ bounds: { min: { x: 0, y: 0, z: 0 }, max: { x: 0, y: 0, z: 0 } }, label: "Job fill" }));
+  const placeBefore = calls.place.length;
+  const preview = engine.previewHistory("undo", { gameMode: "creative", dimensionId: OVERWORLD });
+  assert.equal(preview.ok, true);
+  assert.equal(preview.direction, "undo");
+  assert.equal(preview.entry.id, "prismsculpt:ps_tx_1");
+  assert.equal(preview.restoredSnapshotId, "prismsculpt:ps_tx_1_before");
+  assert.equal(calls.place.length, placeBefore, "preview must not restore the snapshot");
+  assert.equal(engine.canUndo(), true);
+
+  const generator = engine.createHistoryJobGenerator("undo", {
+    gameMode: "creative",
+    dimensionId: OVERWORLD,
+  });
+  const first = generator.next();
+  assert.equal(first.done, false);
+  assert.equal(first.value.phase, "starting");
+  assert.equal(first.value.direction, "undo");
+  assert.equal(calls.place.length, placeBefore, "job must yield before restoring the snapshot");
+  assert.equal(engine.canUndo(), true);
+
+  const second = generator.next();
+  assert.equal(second.done, false);
+  assert.equal(second.value.phase, "finished");
+  assert.equal(second.value.result.ok, true);
+  assert.equal(second.value.result.restoredSnapshotId, "prismsculpt:ps_tx_1_before");
+  assert.equal(calls.place.length, placeBefore + 1);
+  assert.equal(engine.canUndo(), false);
+  assert.equal(engine.canRedo(), true);
+  assert.equal(generator.next().done, true);
+
+  const redoGenerator = engine.createHistoryJobGenerator("redo", {
+    gameMode: "creative",
+    dimensionId: OVERWORLD,
+  });
+  assert.equal(redoGenerator.next().value.phase, "starting");
+  const redoFinished = redoGenerator.next();
+  assert.equal(redoFinished.value.phase, "finished");
+  assert.equal(redoFinished.value.result.ok, true);
+  assert.equal(redoFinished.value.result.restoredSnapshotId, "prismsculpt:ps_tx_1_after");
+  assert.equal(redoFinished.value.result.canRedo, false);
+  assert.equal(redoGenerator.next().done, true);
+
+  const failedGenerator = engine.createHistoryJobGenerator("redo", {
+    gameMode: "creative",
+    dimensionId: OVERWORLD,
+  });
+  assert.equal(failedGenerator.next().value.phase, "starting");
+  const failedFinished = failedGenerator.next();
+  assert.equal(failedFinished.value.phase, "finished");
+  assert.equal(failedFinished.value.result.ok, false);
+  assert.equal(failedFinished.value.result.code, "nothing_to_redo");
+  assert.equal(failedGenerator.next().done, true);
+});
+
 test("clearHistory deletes every recorded snapshot through the port and resets pointers", () => {
   const { engine, calls } = createHarness({
     engineOptions: { workSliceConfig: SINGLE_SLICE },

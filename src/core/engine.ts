@@ -191,11 +191,28 @@ export interface HistorySuccess {
 
 export type HistoryResult = HistorySuccess | EngineFailure;
 
-export interface ClearHistoryResult {
+export interface HistoryPreviewSuccess {
+  readonly ok: true;
+  readonly direction: "undo" | "redo";
+  readonly entry: TransactionEntry;
+  readonly restoredSnapshotId: string;
+}
+
+export type HistoryPreviewResult = HistoryPreviewSuccess | EngineFailure;
+
+export interface HistoryJobTick {
+  readonly phase: "starting" | "finished";
+  readonly direction: "undo" | "redo";
+  readonly result?: HistoryResult;
+}
+
+export interface ClearHistorySuccess {
   readonly ok: true;
   readonly snapshotIds: readonly string[];
   readonly cleanupErrors: readonly CleanupError[];
 }
+
+export type ClearHistoryResult = ClearHistorySuccess | EngineFailure;
 
 // ---------------------------------------------------------------------------
 // Internal helpers
@@ -965,10 +982,24 @@ export class TransactionEngine {
   // Undo / redo history operations
   // -------------------------------------------------------------------------
 
-  private applyHistory(
+  private prepareHistory(
     direction: "undo" | "redo",
     request: unknown,
-  ): HistoryResult {
+  ):
+    | {
+        readonly ok: true;
+        readonly direction: "undo" | "redo";
+        readonly entry: TransactionEntry;
+        readonly dimensionId: string;
+        readonly snapshotId: string;
+      }
+    | EngineFailure {
+    if (this.activeFill !== undefined) {
+      return failure(
+        "fill_in_progress",
+        `Cannot ${direction} while a fill is active; wait for it to finish or cancel it first`,
+      );
+    }
     if (!isRecord(request)) {
       return failure("invalid_request", "History request must be an object");
     }
@@ -1044,10 +1075,44 @@ export class TransactionEngine {
 
     const snapshotId =
       direction === "undo" ? entry.beforeStructureId : entry.afterStructureId;
-    const placeFailure = this.tryPlaceStructure(
-      snapshotId,
+    return Object.freeze({
+      ok: true,
+      direction,
+      entry,
       dimensionId,
-      entry.bounds.min,
+      snapshotId,
+    });
+  }
+
+  previewHistory(
+    direction: "undo" | "redo",
+    request: unknown,
+  ): HistoryPreviewResult {
+    const prepared = this.prepareHistory(direction, request);
+    if (!prepared.ok) {
+      return prepared;
+    }
+    return Object.freeze({
+      ok: true,
+      direction: prepared.direction,
+      entry: prepared.entry,
+      restoredSnapshotId: prepared.snapshotId,
+    });
+  }
+
+  private applyHistory(
+    direction: "undo" | "redo",
+    request: unknown,
+  ): HistoryResult {
+    const prepared = this.prepareHistory(direction, request);
+    if (!prepared.ok) {
+      return prepared;
+    }
+
+    const placeFailure = this.tryPlaceStructure(
+      prepared.snapshotId,
+      prepared.dimensionId,
+      prepared.entry.bounds.min,
     );
     if (placeFailure !== undefined) {
       return failure(placeFailure.code, placeFailure.message);
@@ -1058,11 +1123,20 @@ export class TransactionEngine {
     return Object.freeze({
       ok: true,
       direction,
-      entry: committed ?? entry,
-      restoredSnapshotId: snapshotId,
+      entry: committed ?? prepared.entry,
+      restoredSnapshotId: prepared.snapshotId,
       canUndo: this.history.canUndo(),
       canRedo: this.history.canRedo(),
     });
+  }
+
+  *createHistoryJobGenerator(
+    direction: "undo" | "redo",
+    request: unknown,
+  ): Generator<HistoryJobTick, void, void> {
+    yield Object.freeze({ phase: "starting" as const, direction });
+    const result = this.applyHistory(direction, request);
+    yield Object.freeze({ phase: "finished" as const, direction, result });
   }
 
   undo(request: unknown): HistoryResult {
@@ -1074,6 +1148,12 @@ export class TransactionEngine {
   }
 
   clearHistory(): ClearHistoryResult {
+    if (this.activeFill !== undefined) {
+      return failure(
+        "fill_in_progress",
+        "Cannot clear history while a fill is active; wait for it to finish or cancel it first",
+      );
+    }
     const snapshotIds = this.history.clearHistory();
     const cleanup = this.deleteSnapshots(snapshotIds);
     return Object.freeze({

@@ -643,6 +643,103 @@ test("controller fill action uses minecraft:stone with the 512-block cap and sur
   }
 });
 
+test("controller reports scheduled Undo/Redo jobs without claiming completion", async () => {
+  const harness = createHarness({
+    undo() {
+      return {
+        ok: true,
+        status: "started",
+        direction: "undo",
+        entry: { id: "prismsculpt:ps_tx_1", label: "First fill" },
+      };
+    },
+    redo() {
+      return {
+        ok: true,
+        status: "started",
+        direction: "redo",
+        entry: { id: "prismsculpt:ps_tx_1", label: "First fill" },
+      };
+    },
+  });
+  const undo = await harness.controller.handleAction("player-1", "undo");
+  assert.equal(undo.ok, true);
+  assert.equal(undo.action, "undo");
+  assert.equal(undo.status, "started");
+  assert.match(undo.message, /Undo scheduled.*First fill/i);
+  assert.doesNotMatch(undo.message, /Undid/i);
+  assert.equal(harness.messages.at(-1).message, undo.message);
+
+  const redo = await harness.controller.handleAction("player-1", "redo");
+  assert.equal(redo.ok, true);
+  assert.equal(redo.action, "redo");
+  assert.equal(redo.status, "started");
+  assert.match(redo.message, /Redo scheduled.*First fill/i);
+  assert.doesNotMatch(redo.message, /Redid/i);
+});
+
+test("controller revalidates player context after the menu resolves and rejects stale actions", async () => {
+  {
+    const harness = createHarness({
+      showMenu() {
+        harness.setContext(creativeContext({ gameMode: "survival", isCreative: false }));
+        return { canceled: false, selection: 2 };
+      },
+    });
+    const result = await harness.controller.openMenu("player-1");
+    assert.equal(result.ok, false);
+    assert.equal(result.action, "fill_selection");
+    assert.equal(result.code, "permission_denied");
+    assert.match(result.message, /creative/i);
+    assert.equal(harness.fills.length, 0);
+  }
+
+  {
+    const harness = createHarness({
+      showMenu() {
+        harness.setContext(creativeContext({ dimensionId: NETHER }));
+        return { canceled: false, selection: 2 };
+      },
+    });
+    const result = await harness.controller.openMenu("player-1");
+    assert.equal(result.ok, false);
+    assert.equal(result.action, "fill_selection");
+    assert.equal(result.code, "player_context_changed");
+    assert.match(result.message, /dimension changed|reopen/i);
+    assert.equal(harness.fills.length, 0);
+    assert.ok(harness.messages.some((entry) => /selection cleared/i.test(entry.message)));
+  }
+
+  {
+    let contextCalls = 0;
+    const harness = createHarness({
+      getPlayerContext() {
+        contextCalls += 1;
+        return contextCalls === 1 ? creativeContext() : undefined;
+      },
+      showMenuResponses: [{ canceled: false, selection: 2 }],
+    });
+    const result = await harness.controller.openMenu("player-1");
+    assert.equal(result.ok, false);
+    assert.equal(result.action, "fill_selection");
+    assert.equal(result.code, "player_unavailable");
+    assert.equal(harness.fills.length, 0);
+  }
+
+  {
+    const harness = createHarness({
+      getPlayerContext: () => creativeContext({ id: "different-player" }),
+      showMenuResponses: [{ canceled: false, selection: 2 }],
+    });
+    const result = await harness.controller.openMenu("player-1");
+    assert.equal(result.ok, false);
+    assert.equal(result.code, "invalid_player_context");
+    assert.match(result.message, /player-1/);
+    assert.equal(harness.forms.length, 0);
+    assert.equal(harness.fills.length, 0);
+  }
+});
+
 test("controller Undo/Redo invoke the engine and surface failures, and discovery status reports counts and errors without blocking", async () => {
   {
     const harness = createHarness();

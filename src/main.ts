@@ -33,6 +33,8 @@ import {
   type EngineFailure,
   type EngineTickResult,
   type FillOutcome,
+  type HistoryJobTick,
+  type HistoryResult,
 } from "./core/engine.js";
 import { PrismSculptController } from "./ui/controllers.js";
 import {
@@ -158,6 +160,74 @@ function startFillAndSchedule(
   return result;
 }
 
+function logHistoryResult(
+  direction: "undo" | "redo",
+  result: HistoryResult,
+): void {
+  const verb = direction === "undo" ? "Undo" : "Redo";
+  if (result.ok) {
+    logRuntimeMessage(
+      "info",
+      `[PrismSculpt] ${verb} completed: ${result.entry.label} (${result.restoredSnapshotId})`,
+    );
+    return;
+  }
+  logRuntimeMessage(
+    "warn",
+    `[PrismSculpt] ${verb} failed (${result.code}): ${result.message}`,
+  );
+}
+
+function* driveHistoryJob(
+  engine: TransactionEngine,
+  direction: "undo" | "redo",
+  request: unknown,
+): Generator<HistoryJobTick, void, void> {
+  const generator = engine.createHistoryJobGenerator(direction, request);
+  let step = generator.next();
+  while (step.done !== true) {
+    const tick = step.value;
+    if (tick.result !== undefined) {
+      logHistoryResult(direction, tick.result);
+    }
+    yield tick;
+    step = generator.next();
+  }
+}
+
+function scheduleHistoryAction(
+  engine: TransactionEngine,
+  direction: "undo" | "redo",
+  request: unknown,
+): unknown {
+  const preview = engine.previewHistory(direction, request);
+  if (!preview.ok) {
+    return preview;
+  }
+  scheduleRuntimeTask(() => {
+    try {
+      const jobId = submitGeneratorJob(
+        driveHistoryJob(engine, direction, request),
+      );
+      logRuntimeMessage(
+        "info",
+        `[PrismSculpt] ${direction === "undo" ? "Undo" : "Redo"} job ${jobId} scheduled`,
+      );
+    } catch (error) {
+      logRuntimeMessage(
+        "error",
+        `[PrismSculpt] ${direction === "undo" ? "Undo" : "Redo"} job could not start: ${describeError(error)}`,
+      );
+    }
+  });
+  return Object.freeze({
+    ok: true as const,
+    status: "started" as const,
+    direction,
+    entry: preview.entry,
+  });
+}
+
 async function showMenu(
   playerId: string,
   menu: MenuModel,
@@ -182,8 +252,10 @@ function createController(
     sendMessage: (playerId: string, message: string) =>
       sendActionBar(playerId, message),
     startFill: (request: unknown) => startFillAndSchedule(engine, request),
-    undo: (request: unknown) => engine.undo(request),
-    redo: (request: unknown) => engine.redo(request),
+    undo: (request: unknown) =>
+      scheduleHistoryAction(engine, "undo", request),
+    redo: (request: unknown) =>
+      scheduleHistoryAction(engine, "redo", request),
     getDiscoveryStatus: () => library.getDiscoveryStatus(),
   });
 }

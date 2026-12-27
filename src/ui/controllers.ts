@@ -275,6 +275,16 @@ export class PrismSculptController {
         ),
       };
     }
+    if (id !== playerId) {
+      return {
+        ok: false,
+        playerId,
+        result: failure(
+          "invalid_player_context",
+          `Player ${playerId} context id ${id} does not match the requested player`,
+        ),
+      };
+    }
     return {
       ok: true,
       playerId,
@@ -426,7 +436,27 @@ export class PrismSculptController {
       if (actionId === "close") {
         return closedResult();
       }
-      return await this.performAction(playerId, context, actionId);
+      // Re-read the player after the async form closes so game mode and
+      // dimension changes made while the menu was open cannot be bypassed.
+      const fresh = this.resolveContext(playerId);
+      if (!fresh.ok) {
+        this.notify(playerId, fresh.result.message);
+        return failure(fresh.result.code, fresh.result.message, actionId);
+      }
+      const freshContext = fresh.context;
+      if (freshContext.dimensionId !== context.dimensionId) {
+        const { notice } = this.syncSelection(
+          playerId,
+          freshContext.dimensionId,
+        );
+        if (notice !== undefined) {
+          this.notify(playerId, notice);
+        }
+        const message = `Player dimension changed from ${context.dimensionId} to ${freshContext.dimensionId} while the menu was open; selection cleared. Reopen the menu to continue.`;
+        this.notify(playerId, message);
+        return failure("player_context_changed", message, actionId);
+      }
+      return await this.performAction(playerId, freshContext, actionId);
     } finally {
       this.openMenus.delete(playerId);
     }
@@ -670,6 +700,22 @@ export class PrismSculptController {
       entryLabel =
         nonEmptyString(Reflect.get(entry, "label")) ??
         nonEmptyString(Reflect.get(entry, "id"));
+    }
+    const started = Reflect.get(rawOutcome, "status") === "started";
+    if (started) {
+      const verb = direction === "undo" ? "Undo" : "Redo";
+      const message =
+        entryLabel !== undefined
+          ? `${verb} scheduled for ${entryLabel}`
+          : `${verb} scheduled`;
+      this.notify(playerId, message);
+      return Object.freeze({
+        ok: true,
+        action: direction,
+        status: "started",
+        message,
+        engineResult: rawOutcome,
+      });
     }
     const verb = direction === "undo" ? "Undid" : "Redid";
     const message =

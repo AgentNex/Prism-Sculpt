@@ -86,8 +86,9 @@ test("main provides adapter-backed engine and controller ports plus the stick tr
     "sendActionBar",
     "startFill",
     "engine.startFill",
-    "engine.undo",
-    "engine.redo",
+    "scheduleHistoryAction",
+    "engine.previewHistory",
+    "engine.createHistoryJobGenerator",
     "getDiscoveryStatus",
     "library.getDiscoveryStatus",
   ];
@@ -98,6 +99,13 @@ test("main provides adapter-backed engine and controller ports plus the stick tr
   assert.match(mainSource, /subscribePrismSculptMenuTrigger\s*\(\s*\([^)]*\)\s*=>\s*\{/);
   assert.match(mainSource, /controller\.openMenu\s*\(/);
   assert.match(mainSource, /toMenuFormSpec\s*\(\s*menu\s*\)/);
+
+  // Undo/redo must go through scheduled generator jobs, not direct engine calls.
+  assert.doesNotMatch(mainSource, /engine\.undo\s*\(/);
+  assert.doesNotMatch(mainSource, /engine\.redo\s*\(/);
+  assert.match(mainSource, /undo\s*:\s*\(request[^)]*\)\s*=>\s*scheduleHistoryAction\s*\(\s*engine\s*,\s*"undo"/);
+  assert.match(mainSource, /redo\s*:\s*\(request[^)]*\)\s*=>\s*scheduleHistoryAction\s*\(\s*engine\s*,\s*"redo"/);
+  assert.match(mainSource, /submitGeneratorJob\s*\(\s*driveHistoryJob\s*\(/);
 });
 
 test("main drives fill generator jobs in bounded ticks and reports outcomes safely", () => {
