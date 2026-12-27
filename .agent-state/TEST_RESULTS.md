@@ -2,7 +2,7 @@
 
 Record only commands actually executed and outputs actually observed. Never fabricate results.
 
-**Current status (2026-12-27 05:10 UTC):** Phase 1 Tasks 2-4 are implemented and committed on `phase-1` (`ae7d258`, `497ea25`, `dfe85c4`). The local Phase 1 verification gate PASSED. `dist/PrismSculpt.mcaddon` was built and validated (13386 bytes, SHA-256 `430104a0e8bcb1262cd5fccef0d5e91135aea696624d0b2949fad2acab041d61`, identical across two consecutive builds). GitHub Actions workflow `.github/workflows/bedrock-ci.yml` exists; the CI/BDS run is recorded below only after push and actual observation. Android playtests remain NOT REACHED / PENDING.
+**Current status (2026-12-27 05:20 UTC):** Phase 1 (Wave 1) is **COMPLETE**. Tasks 2-4 are implemented and committed on `phase-1` (initial commits `ae7d258`, `497ea25`, `dfe85c4`; CI-found fixes in `ac8d9bd`, `500a0a6`; local gate recorded in `5a5309e`), pushed to `origin` on `phase-1` and `main`. The local Phase 1 verification gate PASSED and `dist/PrismSculpt.mcaddon` was built and validated (13386 bytes, SHA-256 `430104a0e8bcb1262cd5fccef0d5e91135aea696624d0b2949fad2acab041d61`, identical across consecutive builds). The observed GitHub Actions `Bedrock CI` run [52061685860](https://github.com/AgentNex/Prism-Sculpt/actions/runs/52061685860) on `phase-1` (commit `500a0a6`) and run [52061685152](https://github.com/AgentNex/Prism-Sculpt/actions/runs/52061685152) on `main` both **PASSED**, including the real headless BDS `1.26.71.1` smoke test with the loaded `PrismSculpt BP` and observed script log marker. Android playtests remain NOT REACHED / PENDING.
 
 ## Automated test / gate log
 
@@ -25,7 +25,11 @@ Record only commands actually executed and outputs actually observed. Never fabr
 | 2026-12-27 05:10Z | Phase 1 gate | `python3 build_pack.py --mode preview` (run 1) | PASS | 13386 bytes, SHA-256 `430104a0e8bcb1262cd5fccef0d5e91135aea696624d0b2949fad2acab041d61`; prints `Palette: not configured (Phase 3 work) (entries: 0)` |
 | 2026-12-27 05:10Z | Phase 1 gate | `python3 build_pack.py --mode preview` (run 2) | PASS | Identical 13386 bytes and SHA-256; deterministic |
 | 2026-12-27 05:10Z | Phase 1 gate | `git diff --check` | PASS | Clean (no output, exit 0) |
-| _pending push/observation_ | CI/BDS | GitHub Actions `Bedrock CI` / `run_bds_smoke.py` | PENDING PUSH/OBSERVATION | Workflow exists in commit `dfe85c4`; status must be updated only from an actual observed run via `gh run list`/`gh run watch` |
+| 2026-12-27 05:14Z | CI fix 1 (TDD) | `python3 -m pytest tests/python/test_bds_smoke.py -q -k relative` | RED then PASS | New regression test reproduced the CI failure (`Unable to launch BDS binary server/bedrock_server ... No such file or directory`) because relative `cwd` resolved a relative executable path; fixed by resolving server/binary/log paths before `Popen` |
+| 2026-12-27 05:16Z | CI fix 2 (TDD) | `python3 -m pytest -q` after content-log changes | PASS | 117 passed in 2.68s; added `content-log-console-output-enabled=true` and copying `ContentLog*.txt` into logs dir (red observed first: missing key/missing copied file) |
+| 2026-12-27 05:15Z | CI/BDS run 1 | GitHub Actions `Bedrock CI` run [52061252070](https://github.com/AgentNex/Prism-Sculpt/actions/runs/52061252070) (`main`, `5a5309e`) | FAIL (observed) | All build/test steps passed; `Run headless BDS smoke test` failed: relative `cwd` + relative binary path caused `[Errno 2] No such file or directory` when launching `bedrock_server`. Fixed in `ac8d9bd`. |
+| 2026-12-27 05:15Z | CI/BDS run 2 | GitHub Actions `Bedrock CI` run [52061444418](https://github.com/AgentNex/Prism-Sculpt/actions/runs/52061444418) (`phase-1`, `ac8d9bd`) and run [52061444061](https://github.com/AgentNex/Prism-Sculpt/actions/runs/52061444061) (`main`, `ac8d9bd`) | FAIL (observed) | BDS `1.26.71.1` downloaded, extracted, launched, loaded `PrismSculpt BP`, and printed `Server started.`; failed with missing marker `PrismSculpt: initialized` because content-log console output defaults disabled. Artifact `bds.log` inspected; fixed in `500a0a6` by enabling `content-log-console-output-enabled=true` and collecting `ContentLog*.txt`. |
+| 2026-12-27 05:17Z | CI/BDS run 3 (final code run) | GitHub Actions `Bedrock CI` run [52061685860](https://github.com/AgentNex/Prism-Sculpt/actions/runs/52061685860) (`phase-1`, `500a0a6`) and run [52061685152](https://github.com/AgentNex/Prism-Sculpt/actions/runs/52061685152) (`main`, `500a0a6`) | **PASS (observed)** | Job `Typecheck, tests, preview build, and BDS smoke` completed in 45s (job ID 160975955658 for phase-1); steps passed: checkout, Node 24, Python 3.12, `libcurl4`, `npm ci`, pip install, `npm run typecheck`, `npm run build:test`, `node --test`, `python -m pytest` (117 passed in 2.04s), `python build_pack.py --mode preview`, `python tools/ci/run_bds_smoke.py ... --bds-version "$BDS_VERSION"`, upload artifacts. `WATCH_EXIT=0`. Downloaded artifact: `bds.log` shows `Version: 1.26.71.1`, `Pack Stack - [00] PrismSculpt BP ... @ behavior_packs/PrismSculpt_BP`, `Server started.`, and `[Scripting] [PrismSculpt] PrismSculpt: initialized phase=1 preview`; smoke output `BDS smoke: PASS`; uploaded `dist/PrismSculpt.mcaddon` SHA-256 matched `430104a0...1d61`. Non-blocking annotation: Node.js 20 deprecation warning for `actions/checkout@v4`, `actions/setup-node@v4`, `actions/setup-python@v5`, `actions/upload-artifact@v4`. |
 | - | Playtests | Android Checkpoints 1-4 | NOT REACHED / PENDING | No playtest requested; see `PLAYTESTS.md` |
 
 ## Artifact verification (2026-12-27 05:10 UTC)
@@ -50,13 +54,25 @@ Record only commands actually executed and outputs actually observed. Never fabr
 
 ## CI / BDS run log
 
-_To be updated after pushing `phase-1`/`main` and observing the actual GitHub Actions run with `gh run list` / `gh run watch <RUN_ID> --exit-status`. No CI/BDS pass is claimed yet._
+Observed via `gh run list` / `gh run watch <RUN_ID> --exit-status` and artifact download; `gh` authenticated as `AgentNex`. No secrets are present in logs or artifacts.
+
+| Run ID | Branch / commit | Status | Key observed details |
+| --- | --- | --- | --- |
+| [52061252070](https://github.com/AgentNex/Prism-Sculpt/actions/runs/52061252070) | `main` / `5a5309e` | failure | All local-equivalent setup/test/build steps passed; BDS smoke failed at launch with `[Errno 2] No such file or directory` for relative `build/bds/server/bedrock_server`; fixed in `ac8d9bd`. |
+| [52061444418](https://github.com/AgentNex/Prism-Sculpt/actions/runs/52061444418) | `phase-1` / `ac8d9bd` | failure | BDS `1.26.71.1` booted, loaded `PrismSculpt BP`, printed `Server started.`; failed only on missing marker because script console output was not routed to stdout; fixed in `500a0a6`. |
+| [52061444061](https://github.com/AgentNex/Prism-Sculpt/actions/runs/52061444061) | `main` / `ac8d9bd` | failure | Same job result as `phase-1` run above. |
+| [52061685860](https://github.com/AgentNex/Prism-Sculpt/actions/runs/52061685860) | `phase-1` / `500a0a6` | **success** | 45s job; `python -m pytest` 117 passed; preview build SHA-256 `430104a0...1d61`; BDS smoke `PASS`; artifact `bds.log` shows BDS `1.26.71.1`, `Pack Stack - [00] PrismSculpt BP`, `Server started.`, and `[Scripting] [PrismSculpt] PrismSculpt: initialized phase=1 preview`; artifact `dist/PrismSculpt.mcaddon` is 13386 bytes with matching SHA-256. |
+| [52061685152](https://github.com/AgentNex/Prism-Sculpt/actions/runs/52061685152) | `main` / `500a0a6` | **success** | Same code commit and step set as phase-1 run above. |
+
+- **Workflow:** `.github/workflows/bedrock-ci.yml`; triggers `push` and `pull_request`; `permissions: contents: read`; job timeout 20 min; env `BDS_VERSION: "1.26.71.1"`; no secrets referenced.
+- **BDS source:** official link endpoint `https://net-secondary.web.minecraft-services.net/api/v1.0/download/links` resolved at runtime to `https://www.minecraft.net/bedrockdedicatedserver/bin-linux/bedrock-server-1.26.71.1.zip`; no BDS binary committed.
+- **State-only follow-up commits:** pushing this documentation/state update will trigger an additional workflow run on the same workflow; code verification evidence remains run `52061685860` at commit `500a0a6`.
 
 ## Earlier documentation and repository-setup checks (2026-12-27, non-code)
 
 - Task 1 documentation files (15) exist and are non-empty; cross-document consistency check passed; `git diff --check` clean.
 - Architecture amendment docs sync passed text-consistency checks; `docs/DATA_SCHEMAS.md` and `docs/TESTING.md` created; docs-only, no code/build/test files added.
 - Public GitHub repository `https://github.com/AgentNex/Prism-Sculpt` created and configured as `origin` with explicit developer approval (D-012); `main` and `phase-1` pushed; default branch `main`; master prompt `PrismSculpt_Prompt.md` confirmed absent from GitHub tree.
-- OpenCode-MEM project `prismsculpt`: IDs 66 (architecture/runtime-block-registry separation), 67 (Phase 1 handoff), 68 (pinned repository/push/CI policy) saved and read back. Reconcile again at Phase 1 completion with CI results.
+- OpenCode-MEM project `prismsculpt`: IDs 66 (architecture/runtime-block-registry separation), 67 (Phase 1 handoff, updated at Phase 1 completion), 68 (pinned repository/push/CI policy), and 69 (Phase 1 CI/BDS verification and fixes) saved/updated and read back.
 
 These earlier checks were documentation/remote-setup checks only and are not code/build/CI/playtest results.

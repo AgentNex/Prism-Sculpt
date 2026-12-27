@@ -1,6 +1,6 @@
 # PrismSculpt Testing and Verification
 
-Status note (2026-12-27 architecture amendment): this document defines the testing contract for the amended runtime block discovery/registry architecture. **No runtime block discovery/registry code, colour database, or new tests exist in Phase 1**, and no automated test/build/CI run or Android playtest has been executed yet (see `.agent-state/TEST_RESULTS.md` and `.agent-state/PLAYTESTS.md`). Phase 1 remains scaffold-only; later authorized phases implement and run these tests.
+Status note (2026-12-27, updated at Phase 1 completion): this document defines the testing contract for the amended runtime block discovery/registry architecture. **No runtime block discovery/registry code, colour database, or discovery/colour tests exist in Phase 1**, and Phase 1 remains scaffold-only for product features. Phase 1's own automated build/test gates and GitHub Actions/BDS smoke test have PASSED (see Section 5 and `.agent-state/TEST_RESULTS.md`); Android playtests remain NOT REACHED / PENDING (`PLAYTESTS.md`). Later authorized phases implement and test the discovery/registry/colour contracts below.
 
 ## 1. Test layers
 
@@ -9,7 +9,7 @@ All mandatory gates from `PrismSculpt_Prompt.md` Section 10 and `AGENTS.md` appl
 1. **Static:** `tsc --noEmit` (strict TypeScript; no `any`, fake declarations, or broad `@ts-ignore`).
 2. **Pure Node unit tests:** `npm run build:test` then `node --test`, with zero Minecraft imports in test targets.
 3. **Python tests:** `python3 -m pytest` for palette compiler/provenance/colour-data validation, manifests/UUIDs, archive integrity, and CI helpers.
-4. **BDS smoke CI:** `.github/workflows/bedrock-ci.yml` boots official pinned Linux BDS (`1.26.71.1`), mounts the built add-on in a disposable world, captures logs, and fails on scripting/manifest/startup errors. The public GitHub remote `https://github.com/AgentNex/Prism-Sculpt` is configured, but the workflow is created in Phase 1 Task 4; actual CI status must be verified from an observed GitHub Actions run (`gh run list`/`gh run watch`) and no CI run is claimed yet.
+4. **BDS smoke CI:** `.github/workflows/bedrock-ci.yml` boots official pinned Linux BDS (`1.26.71.1`), mounts the built add-on in a disposable world, captures logs, and fails on scripting/manifest/startup errors. The workflow exists and observed GitHub Actions runs [52061685860](https://github.com/AgentNex/Prism-Sculpt/actions/runs/52061685860) (`phase-1`, commit `500a0a6`) and [52061685152](https://github.com/AgentNex/Prism-Sculpt/actions/runs/52061685152) (`main`) PASSED, including the BDS smoke marker check. Future CI status must always be verified from observed GitHub Actions runs (`gh run list`/`gh run watch`) recorded in `.agent-state/TEST_RESULTS.md`.
 5. **Manual Android playtests:** four milestone checkpoints, including the in-game discovery/catalogue procedure in Section 3 below. Never mark a checkpoint passed without the developer's explicit report.
 
 ## 2. Required automated coverage for runtime discovery/registry (Phases 2-6)
@@ -84,6 +84,6 @@ This is the repeatable manual procedure for developer playtests (Checkpoint 2 on
 
 ## 5. Current evidence status (honest)
 
-- **Automated gates/builds:** NOT RUN — Phase 1 Tasks 2-4 are pending; see `.agent-state/TEST_RESULTS.md`.
-- **CI/BDS:** NOT RUN — public GitHub remote is configured (`AgentNex/Prism-Sculpt`), but the workflow is not yet created (Phase 1 Task 4) and no GitHub Actions run has happened.
-- **Playtests:** NOT REACHED / PENDING — no playtest requested. Documentation-only checks for the architecture amendment are recorded separately in `.agent-state/TEST_RESULTS.md` and are not gameplay test results.
+- **Automated gates/builds:** PASSED locally on 2026-12-27 (Phase 1 Tasks 2-4 complete): `npm ci`, `npm run typecheck`, `npm run build:test`, `node --test` (10/10), `python3 -m pytest` (117 passed after the CI-found smoke-runner fixes), and two deterministic preview builds with identical SHA-256 `430104a0e8bcb1262cd5fccef0d5e91135aea696624d0b2949fad2acab041d61` (13386 bytes). Full evidence is in `.agent-state/TEST_RESULTS.md`.
+- **CI/BDS:** PASSED — observed GitHub Actions `Bedrock CI` run [52061685860](https://github.com/AgentNex/Prism-Sculpt/actions/runs/52061685860) on `phase-1` (commit `500a0a6`) and run [52061685152](https://github.com/AgentNex/Prism-Sculpt/actions/runs/52061685152) on `main`, including headless BDS `1.26.71.1` smoke with the loaded `PrismSculpt BP` and observed script marker `PrismSculpt: initialized phase=1 preview`. Earlier failed runs and their fixes are recorded in `.agent-state/TEST_RESULTS.md`.
+- **Playtests:** NOT REACHED / PENDING — no playtest requested; Checkpoints 1-4 remain pending. Documentation-only checks for the architecture amendment are recorded separately in `.agent-state/TEST_RESULTS.md` and are not gameplay test results.

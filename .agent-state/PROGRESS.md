@@ -2,7 +2,7 @@
 
 Progress ledger for PrismSculpt (product `PrismSculpt`, `prismsculpt:` namespace) by phase. Task titles and scope match `PLAN.md`.
 
-## Phase 1 (Wave 1) - IN PROGRESS (authorized)
+## Phase 1 (Wave 1) - COMPLETE (authorized; reported)
 
 - [x] **Task 1 - Durable documentation and project-state contract** - **DONE** (commit `39dc329` on `phase-1`)
   - Created `AGENTS.md`, `KICKOFF_PROMPT.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/API_COMPATIBILITY.md`, `docs/ANDROID_INSTALL.md`, `docs/TOOL_REFERENCE.md`, `.agent-state/{CURRENT_STATE,DECISIONS,PROGRESS,TEST_RESULTS,BLOCKERS,PLAYTESTS,HANDOFF}.md`, and `.gitignore`.
@@ -21,13 +21,15 @@ Progress ledger for PrismSculpt (product `PrismSculpt`, `prismsculpt:` namespace
 - [x] **Task 3 - Deterministic Python build pipeline, manifests, pack icon, and integrity tests** - **DONE** (commit `497ea25`)
   - Created `build_pack.py`, `requirements-dev.txt` (`pytest==9.2.0`), `pytest.ini`, `config/pack-config.json` (exact locked values), `tests/python/test_pack_builder.py`, `tests/python/test_pack_integrity.py`; existing `assets/pack_icon.png` (128x128 RGB PNG) copied byte-for-byte, not modified.
   - `python3 -m pytest` 70 passed at task completion; preview build produces deterministic `dist/PrismSculpt.mcaddon` + separate `.mcpack` files, validates archives, writes SHA-256 sidecars and `build-metadata.json`; release mode fails clearly in Phase 1.
-- [x] **Task 4 - BDS smoke helpers, fixture tests, GitHub Actions workflow, and Termux command wiring** - **DONE** (commit `dfe85c4`)
+- [x] **Task 4 - BDS smoke helpers, fixture tests, GitHub Actions workflow, and Termux command wiring** - **DONE** (initial commit `dfe85c4`; CI-driven fixes in `ac8d9bd`, `500a0a6`)
   - Created `.github/workflows/bedrock-ci.yml` (BDS `1.26.71.1`, official links endpoint; no secrets; `ubuntu-latest`), `tools/__init__.py`, `tools/ci/__init__.py`, `tools/ci/inspect_bds_logs.py`, `tools/ci/run_bds_smoke.py`, `tests/python/test_bds_logs.py`, `tests/python/test_bds_smoke.py`, `tests/fixtures/bds/*.log` (with `.gitignore` exception so fixtures are tracked).
-  - `python3 -m pytest` 115 passed at task completion; log parser fixtures pass/fail as specified; smoke runner uses only official HTTPS endpoint, validated pinned URL, safe extraction, fresh world mount, clean process-group termination, and hermetic fake-binary tests. No local Termux BDS run claimed.
-- [ ] **Phase 1 verification gate (controller)** - **IN PROGRESS**
-  - Local gate PASSED on 2026-12-27 05:10 UTC: `npm ci`, `python3 -m pip install -r requirements-dev.txt`, `npm run typecheck`, `npm run build:test`, `node --test` (10/10), `python3 -m pytest` (115 passed), `python3 build_pack.py --mode preview` twice with identical SHA-256 `430104a0e8bcb1262cd5fccef0d5e91135aea696624d0b2949fad2acab041d61` (13386 bytes), archive inspection exact 5 entries/no forbidden files, `git diff --check` clean.
-  - Remaining: commit/push `phase-1` and updated `main` to `origin`, observe the actual GitHub Actions/BDS run (`gh run list`/`gh run watch`), record true status in `TEST_RESULTS.md`, update OpenCode-MEM, deliver Phase 1 report, stop.
-- **Phase 1 outcome:** local build and tests verified; artifact `dist/PrismSculpt.mcaddon` exists (13386 bytes, SHA-256 `430104a0e8bcb1262cd5fccef0d5e91135aea696624d0b2949fad2acab041d61`, preview mode, palette not configured/0 entries); GitHub Actions/BDS run pending push/observation. Phase 2 not started/not authorized.
+  - `python3 -m pytest` 115 passed at task completion; after regression tests/fixes for the two real CI failures, `python3 -m pytest` 117 passed. Log parser fixtures pass/fail as specified; smoke runner uses only official HTTPS endpoint, validated pinned URL, safe extraction, fresh world mount, clean process-group termination, absolute path resolution before `cwd` change, content-log console output + `ContentLog*.txt` collection, and hermetic fake-binary tests.
+  - Fix 1 (`ac8d9bd`): resolve server/binary/log paths before `Popen(cwd=...)` because relative paths were resolved against the new cwd (reproduced in a new TDD regression test). Fix 2 (`500a0a6`): set `content-log-console-output-enabled=true` and copy `ContentLog*.txt` into `build/bds-logs` so script console output reaches `bds.log`.
+- [x] **Phase 1 verification gate (controller)** - **DONE**
+  - Local gate PASSED on 2026-12-27 05:10 UTC: `npm ci`, `python3 -m pip install -r requirements-dev.txt`, `npm run typecheck`, `npm run build:test`, `node --test` (10/10), `python3 -m pytest` (115 passed at that point; 117 passed after CI fixes), `python3 build_pack.py --mode preview` twice with identical SHA-256 `430104a0e8bcb1262cd5fccef0d5e91135aea696624d0b2949fad2acab041d61` (13386 bytes), archive inspection exact 5 entries/no forbidden files, `git diff --check` clean.
+  - Real GitHub Actions/BDS verification PASSED: observed run [52061685860](https://github.com/AgentNex/Prism-Sculpt/actions/runs/52061685860) on `phase-1` (commit `500a0a6`) and run [52061685152](https://github.com/AgentNex/Prism-Sculpt/actions/runs/52061685152) on `main`; BDS `1.26.71.1` loaded `PrismSculpt BP`, printed `Server started.`, and logged `[Scripting] [PrismSculpt] PrismSculpt: initialized phase=1 preview`. Two earlier observed runs failed and were fixed with regression tests (`52061252070`: launch path; `52061444418`/`52061444061`: content-log console output). Details in `TEST_RESULTS.md`.
+  - `phase-1` and updated `main` pushed to `origin` (`AgentNex/Prism-Sculpt`); OpenCode-MEM updated; Phase 1 report delivered; stopped before Phase 2.
+- **Phase 1 outcome:** **COMPLETE**. Local build and tests verified; artifact `dist/PrismSculpt.mcaddon` exists (13386 bytes, SHA-256 `430104a0e8bcb1262cd5fccef0d5e91135aea696624d0b2949fad2acab041d61`, preview mode, palette not configured/0 entries); GitHub Actions/BDS CI passed on `phase-1` and `main` at commit `500a0a6`. Phase 2 not started/not authorized; requires explicit developer `CONTINUE`.
 
 ## Phase 2 (Wave 2) - NOT STARTED (not authorized)
 

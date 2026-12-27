@@ -4,7 +4,7 @@ This guide covers building PrismSculpt from Termux on Android, locating the `.mc
 
 > **Phase 1 preview notice:** The Phase 1 add-on is a **minimal preview only**. It logs a single startup marker (`PrismSculpt: initialized phase=1 preview`) and has **no editing UI yet** — no tools, custom items, menus, runtime block registry/catalogue, or world edits. Importing it and seeing no new items or screens is expected behavior. See `docs/TOOL_REFERENCE.md` and `.agent-state/PROGRESS.md`.
 
-Status note: Task 1 adds documentation only; the 2026-12-27 architecture amendment syncs docs/state only. The build script and source files referenced below are created by Phase 1 Tasks 2-3; until then these commands are the locked Phase 1 contract, not runnable yet.
+Status note: Phase 1 (Wave 1) is complete. The build script and source files referenced below exist, the local verification gate passed, and the preview artifact `dist/PrismSculpt.mcaddon` (13386 bytes, SHA-256 `430104a0e8bcb1262cd5fccef0d5e91135aea696624d0b2949fad2acab041d61`) was built and verified by GitHub Actions/BDS CI. See `.agent-state/TEST_RESULTS.md` for exact evidence and `.agent-state/PROGRESS.md` for Phase 2 status (not authorized yet).
 
 ## 1. Build from Termux
 

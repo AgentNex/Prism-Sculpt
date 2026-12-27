@@ -155,7 +155,7 @@ Runtime color features (gradients in Oklab, HSV/brightness/contrast shifting, Sh
 ## 8. Determinism and security invariants
 
 - Fixed UUIDs, sorted archive entries, fixed zip timestamps/permissions, no build-time random values, and reproducible SHA-256 across repeated builds of identical inputs.
-- No runtime network access from the add-on; only `tools/ci/*` during CI talks to official Minecraft/BDS endpoints (future Task 4). Runtime block discovery/registry and colour features are strictly offline and must not depend on external services or remote colour-data delivery.
+- No runtime network access from the add-on; only `tools/ci/*` during CI talks to official Minecraft/BDS endpoints (`tools/ci/run_bds_smoke.py` and `.github/workflows/bedrock-ci.yml`, implemented in Phase 1 Task 4 and observed passing on GitHub Actions). Runtime block discovery/registry and colour features are strictly offline and must not depend on external services or remote colour-data delivery.
 - Runtime block discovery and registration must never mutate the bundled verified colour database, fabricate measurements, or infer unsupported capability/structure compatibility.
 - No secrets in source, logs, manifests, archives, state files, or docs.
 - Generated output (`build/`, `dist/`) and dependencies (`node_modules/`) are never committed.

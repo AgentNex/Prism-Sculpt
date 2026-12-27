@@ -5,12 +5,12 @@ PrismSculpt is a Bedrock-native, mobile-first creative-building and color-intell
 ## Phase 1 status (honest)
 
 - **Public repository:** https://github.com/AgentNex/Prism-Sculpt (`origin`; GitHub slug for "Prism Sculpt"). After every authorized phase, generated/changed code and docs are pushed there and CI/CD runs through GitHub Actions when the workflow exists. The developer-provided master prompt/workflow guide is not committed.
-- **Current phase:** Phase 1 (Wave 1) - **in progress** on branch `phase-1`.
+- **Current phase:** Phase 1 (Wave 1) - **COMPLETE** on branch `phase-1` (also pushed to `main`); Phase 2 is **not authorized** and awaits an explicit developer `CONTINUE`.
 - **Phase 1 scope:** repository scaffold, type-safe TypeScript/esbuild compiler path, deterministic Python pack builder, local Node/Python test harnesses, and the GitHub Actions/BDS CI foundation. The 2026-12-27 architecture amendment (runtime block discovery/self-expanding registry separate from verified colour data) is synced into docs/state only; its implementation is not part of Phase 1.
 - **What Phase 1 ships:** a scaffold plus a **minimal preview add-on only**. There are **no editing tools yet** — no player-facing tools, custom items, forms/menus, brushes, clipboard, runtime block registry/catalogue, or palette features. The preview behavior pack only logs a single startup marker, `PrismSculpt: initialized phase=1 preview`, once at world start.
 - **Not a release:** `python3 build_pack.py` defaults to `--mode preview`; `--mode release` fails clearly in Phase 1 because palette/release requirements are not configured yet.
-- **Current task status:** Task 1 (durable documentation and project-state contract) is done; Tasks 2-4 are pending. At the time of the Task 1 commit, the source/build/test files referenced below are part of the Phase 1 contract but are not created yet; Tasks 2-4 of this wave create them. Always trust `.agent-state/PROGRESS.md` and `.agent-state/HANDOFF.md` for live status.
-- **CI:** the public GitHub remote is configured, but `.github/workflows/bedrock-ci.yml` is created in Phase 1 Task 4 and no CI/BDS run has happened yet. Only an observed GitHub Actions run counts as CI evidence. See `.agent-state/TEST_RESULTS.md` and `.agent-state/BLOCKERS.md`.
+- **Current task status:** Phase 1 Tasks 1-4 are **DONE**. Local Node/Python tests and the deterministic preview build passed; `dist/PrismSculpt.mcaddon` was built (13386 bytes, SHA-256 `430104a0e8bcb1262cd5fccef0d5e91135aea696624d0b2949fad2acab041d61`). Always trust `.agent-state/PROGRESS.md`, `.agent-state/TEST_RESULTS.md`, and `.agent-state/HANDOFF.md` for exact live status and evidence.
+- **CI:** `.github/workflows/bedrock-ci.yml` exists and the observed GitHub Actions run `Bedrock CI` passed on `phase-1` for commit `500a0a6` ([run 52061685860](https://github.com/AgentNex/Prism-Sculpt/actions/runs/52061685860)) and on `main` ([run 52061685152](https://github.com/AgentNex/Prism-Sculpt/actions/runs/52061685152)), including the headless BDS `1.26.71.1` smoke test and PrismSculpt boot-marker check. See `.agent-state/TEST_RESULTS.md` for the full CI history and earlier failed-run fixes.
 
 ## Target and stable-only policy
 
@@ -36,7 +36,7 @@ Requirements: Node.js LTS with npm (project engines `>=24`), Python 3, Git. Pref
 
 ## Build and test commands (exact)
 
-Run from the repository root once the Phase 1 Tasks 2-4 files exist:
+Run from the repository root:
 
 ```sh
 npm ci                                      # install exact pinned deps from package-lock.json
