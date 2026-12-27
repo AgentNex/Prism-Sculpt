@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Headless Linux BDS smoke runner for the PrismSculpt Phase 1 preview add-on.
+"""Headless Linux BDS smoke runner for the PrismSculpt Phase 2 preview add-on.
 
 The runner downloads Bedrock Dedicated Server (BDS) at runtime from the official
 Minecraft download endpoint resolved from the official coarse-grained link list

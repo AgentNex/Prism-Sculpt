@@ -16,7 +16,7 @@ EXPECTED_BP_MANIFEST = {
     "format_version": 2,
     "header": {
         "name": "PrismSculpt BP",
-        "description": "PrismSculpt behavior pack - Phase 1 preview.",
+        "description": "PrismSculpt behavior pack - Phase 2 preview.",
         "uuid": "7b64fe7b-d02c-47b3-9260-cd4464630abf",
         "version": [0, 1, 0],
         "min_engine_version": [1, 21, 90],
@@ -46,7 +46,7 @@ EXPECTED_RP_MANIFEST = {
     "format_version": 2,
     "header": {
         "name": "PrismSculpt RP",
-        "description": "PrismSculpt resource pack - Phase 1 preview.",
+        "description": "PrismSculpt resource pack - Phase 2 preview.",
         "uuid": "563333b9-df1f-47da-9849-b554996c05d0",
         "version": [0, 1, 0],
         "min_engine_version": [1, 21, 90],
@@ -84,9 +84,11 @@ def test_shipped_config_is_valid_and_matches_locked_values():
     assert config["version"] == [0, 1, 0]
     assert config["minEngineVersion"] == [1, 21, 90]
     assert config["api"] == {"server": "2.0.0", "serverUi": "2.0.0"}
+    assert config["behaviorPack"]["description"] == "PrismSculpt behavior pack - Phase 2 preview."
     assert config["behaviorPack"]["uuid"] == "7b64fe7b-d02c-47b3-9260-cd4464630abf"
     assert config["behaviorPack"]["dataModuleUuid"] == "884eb08a-894a-4070-b2eb-23b7d5deb2e8"
     assert config["behaviorPack"]["scriptModuleUuid"] == "8af49a83-8dad-4962-a336-e83436e2183a"
+    assert config["resourcePack"]["description"] == "PrismSculpt resource pack - Phase 2 preview."
     assert config["resourcePack"]["uuid"] == "563333b9-df1f-47da-9849-b554996c05d0"
     assert config["resourcePack"]["resourcesModuleUuid"] == "120c7bcc-b474-4995-b402-e4642084a0e5"
     assert config["scriptEntry"] == "scripts/main.js"
@@ -305,9 +307,16 @@ def test_sha256_helpers_and_sidecar_format():
 
 
 def test_release_mode_fails_clearly(capsys):
-    with pytest.raises(build_pack.PackBuildError, match=r"(?i)preview|Phase 1"):
+    with pytest.raises(build_pack.PackBuildError, match=r"(?i)preview") as excinfo:
         build_pack.build_pack(mode="release", root=REPO_ROOT)
+    assert "phase 2" in str(excinfo.value).lower()
+    assert "palette" in str(excinfo.value).lower()
     rc = build_pack.main(["--mode", "release", "--config", str(CONFIG_PATH)])
     captured = capsys.readouterr()
     assert rc != 0
-    assert "preview" in captured.err.lower() or "phase 1" in captured.err.lower()
+    assert "preview" in captured.err.lower()
+    assert "phase 2" in captured.err.lower()
+
+
+def test_boot_marker_is_phase_2_preview():
+    assert build_pack.BOOT_MARKER == "PrismSculpt: initialized phase=2 preview"

@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Deterministic Phase 1 build pipeline for PrismSculpt.
+"""Deterministic Phase 2 build pipeline for PrismSculpt.
 
 Usage:
     python3 build_pack.py [--mode preview|release] [--config config/pack-config.json]
 
-Phase 1 is a preview-only scaffold: this script type-checks the TypeScript
-source, bundles the minimal boot marker with local esbuild, generates manifests
-from committed UUIDs, stages only importable BP/RP files, writes deterministic
-archives and SHA-256 sidecars, and reopens/validates every archive before it is
-published to dist/. Release mode fails clearly until verified palette data and
-release requirements exist (Phase 3 work). No palette data is created here.
+Phase 2 is a preview-only runtime integration: this script type-checks the
+TypeScript source, bundles the full runtime entry with local esbuild, generates
+manifests from committed UUIDs, stages only importable BP/RP files, writes
+deterministic archives and SHA-256 sidecars, and reopens/validates every archive
+before it is published to dist/. Release mode still fails clearly until verified
+palette data and release requirements exist (Phase 3 work). No palette data is
+created here.
 """
 
 from __future__ import annotations
@@ -37,7 +38,7 @@ EXPECTED_MIN_ENGINE_VERSION = [1, 21, 90]
 EXPECTED_BP_FOLDER = "PrismSculpt_BP"
 EXPECTED_RP_FOLDER = "PrismSculpt_RP"
 EXPECTED_SCRIPT_ENTRY = "scripts/main.js"
-BOOT_MARKER = "PrismSculpt: initialized phase=1 preview"
+BOOT_MARKER = "PrismSculpt: initialized phase=2 preview"
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 MAX_VERSION_COMPONENT = 999
 SEMVER_RE = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$")
@@ -940,7 +941,7 @@ def build_pack(
 ) -> dict:
     if mode == "release":
         raise PackBuildError(
-            "Release mode is unavailable in Phase 1 preview: palette/release "
+            "Release mode is unavailable in Phase 2 preview: palette/release "
             "requirements are not configured yet (Phase 3 work). Use --mode preview."
         )
     if mode != "preview":
@@ -1099,7 +1100,7 @@ def main(argv: list[str] | None = None) -> int:
         "--mode",
         choices=("preview", "release"),
         default="preview",
-        help="Build mode (Phase 1 supports only preview)",
+        help="Build mode (Phase 2 supports only preview until palette/release work)",
     )
     parser.add_argument(
         "--config",

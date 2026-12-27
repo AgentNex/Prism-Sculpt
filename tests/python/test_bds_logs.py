@@ -70,7 +70,7 @@ def test_case_insensitive_failure_patterns_cover_script_entry_errors():
             "Server started.",
             "[scripting] typeerror: something broke",
             "[SCRIPTING] Unable to load script scripts/main.js",
-            "[PrismSculpt] PrismSculpt: initialized phase=1 preview",
+            "[PrismSculpt] PrismSculpt: initialized phase=2 preview",
         ]
     )
     result = inspect_bds_logs.inspect_text(text, [MARKER])
@@ -101,7 +101,7 @@ def test_manifest_and_entry_failure_variants_are_detected(line):
         [
             "Server started.",
             line,
-            "[PrismSculpt] PrismSculpt: initialized phase=1 preview",
+            "[PrismSculpt] PrismSculpt: initialized phase=2 preview",
         ]
     )
     result = inspect_bds_logs.inspect_text(text, [MARKER])

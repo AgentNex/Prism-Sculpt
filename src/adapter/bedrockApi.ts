@@ -699,12 +699,55 @@ export function raycastForSelection(playerId: string, maxDistance: number): Rayc
   }
 }
 
-export function submitGeneratorJob(generator: Generator<void, void, void>): number {
-  return system.runJob(generator);
+/**
+ * Schedules one bounded generator job on the Script API job scheduler. The
+ * wrapper forwards every yielded value as one scheduled resumption so callers
+ * may yield progress payloads without exposing Minecraft types to pure code.
+ */
+export function submitGeneratorJob(generator: Generator<unknown, void, void>): number {
+  const scheduled = (function* (): Generator<void, void, void> {
+    let step = generator.next();
+    while (step.done !== true) {
+      yield;
+      step = generator.next();
+    }
+  })();
+  return system.runJob(scheduled);
 }
 
 export function cancelGeneratorJob(jobId: number): void {
-  system.clearJob(jobId);
+  try {
+    system.clearJob(jobId);
+  } catch (error) {
+    writeScriptLog("warn", `[PrismSculpt] Could not cancel job ${jobId}: ${toErrorMessage(error)}`);
+  }
+}
+
+export function scheduleRuntimeTask(task: () => void): void {
+  if (typeof task !== "function") {
+    return;
+  }
+  system.run(() => {
+    try {
+      task();
+    } catch (error) {
+      writeScriptLog(
+        "error",
+        `[PrismSculpt] Scheduled runtime task failed: ${toErrorMessage(error)}`,
+      );
+    }
+  });
+}
+
+export function logRuntimeMessage(
+  level: "info" | "warn" | "error",
+  message: string,
+): void {
+  if (typeof message !== "string" || message.length === 0) {
+    return;
+  }
+  const resolvedLevel = level === "warn" || level === "error" ? level : "info";
+  writeScriptLog(resolvedLevel, message);
 }
 
 /**

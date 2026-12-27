@@ -11,7 +11,7 @@ import build_pack
 REPO_ROOT = Path(__file__).resolve().parents[2]
 CONFIG_PATH = REPO_ROOT / "config" / "pack-config.json"
 ICON_PATH = REPO_ROOT / "assets" / "pack_icon.png"
-BOOT_MARKER = "PrismSculpt: initialized phase=1 preview"
+BOOT_MARKER = "PrismSculpt: initialized phase=2 preview"
 
 BP_FOLDER = "PrismSculpt_BP"
 RP_FOLDER = "PrismSculpt_RP"
@@ -278,3 +278,22 @@ def test_mcpack_rejects_wrong_kind_configuration():
     bp_data = make_addon(bp_pack_entries(config))
     with pytest.raises(build_pack.PackValidationError, match=r"(?i)kind|behaviorPack|resourcePack"):
         build_pack.validate_mcpack_archive(bp_data, config, kind="resourcePack")
+
+
+def test_addon_rejects_stale_phase_1_boot_marker_bundle():
+    config = valid_config()
+    entries = addon_entries(config)
+    entries[f"{BP_FOLDER}/scripts/main.js"] = (
+        'console.info("PrismSculpt: initialized phase=1 preview");\n'
+    ).encode("utf-8")
+    with pytest.raises(build_pack.PackValidationError, match=r"(?i)boot marker"):
+        build_pack.validate_addon_archive(make_addon(entries), config)
+
+
+def test_phase_2_archive_allowlist_excludes_phase_2_source_and_tests():
+    config = valid_config()
+    assert sorted(build_pack._allowed_addon_entries(config)) == sorted(ALLOWED_ADDON_ENTRIES)
+    assert len(build_pack._allowed_addon_entries(config)) == 5
+    for entry in build_pack._allowed_addon_entries(config):
+        assert entry.endswith((".json", ".png", "scripts/main.js"))
+        assert "tests/" not in entry and "src/" not in entry and "docs/" not in entry
