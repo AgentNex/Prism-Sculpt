@@ -1,0 +1,75 @@
+name: Bedrock CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  BDS_VERSION: "1.26.71.1"
+
+jobs:
+  build-test-and-bds-smoke:
+    name: Typecheck, tests, preview build, and BDS smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install BDS runtime library
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libcurl4
+
+      - name: Install locked Node dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Install Python test dependencies
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Typecheck TypeScript
+        run: npm run typecheck
+
+      - name: Build pure test modules
+        run: npm run build:test
+
+      - name: Run Node unit tests
+        run: node --test
+
+      - name: Run Python tests
+        run: python -m pytest
+
+      - name: Build deterministic preview add-on
+        run: python build_pack.py --mode preview
+
+      - name: Run headless BDS smoke test
+        run: >-
+          python tools/ci/run_bds_smoke.py
+          --addon dist/PrismSculpt.mcaddon
+          --bds-version "$BDS_VERSION"
+          --logs-dir build/bds-logs
+          --workdir build/bds
+
+      - name: Upload build artifacts and BDS logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: prismsculpt-phase1-artifacts
+          path: |
+            dist/
+            build/bds-logs/
+          if-no-files-found: warn

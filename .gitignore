@@ -23,6 +23,7 @@ venv/
 
 # Logs and temporary artifacts
 *.log
+!tests/fixtures/bds/*.log
 *.tmp
 *.temp
 logs/
