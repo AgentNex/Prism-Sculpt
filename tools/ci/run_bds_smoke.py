@@ -592,11 +592,13 @@ def run_bds_process(
     expected_markers: Sequence[str] = DEFAULT_EXPECTED_MARKERS,
 ) -> ProcessResult:
     """Launch BDS, wait for readiness, terminate cleanly, and inspect the raw log."""
-    server_root = Path(server_dir)
-    logs_root = Path(logs_dir)
+    server_root = Path(server_dir).resolve()
+    logs_root = Path(logs_dir).resolve()
     logs_root.mkdir(parents=True, exist_ok=True)
     log_path = logs_root / "bds.log"
-    binary_path = Path(binary) if binary is not None else server_root / "bedrock_server"
+    binary_path = (
+        Path(binary).resolve() if binary is not None else server_root / "bedrock_server"
+    )
     expected = tuple(expected_markers)
 
     if not binary_path.is_file():
@@ -819,7 +821,7 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 1
 
-    addon_path = Path(args.addon)
+    addon_path = Path(args.addon).resolve()
     if not addon_path.is_file():
         print(
             f"BDS smoke setup failed: addon file not found: {addon_path}",
@@ -827,8 +829,8 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 1
 
-    workdir = Path(args.workdir)
-    logs_dir = Path(args.logs_dir)
+    workdir = Path(args.workdir).resolve()
+    logs_dir = Path(args.logs_dir).resolve()
     try:
         workdir.mkdir(parents=True, exist_ok=True)
         logs_dir.mkdir(parents=True, exist_ok=True)
@@ -841,7 +843,7 @@ def main(argv: list[str] | None = None) -> int:
             shutil.rmtree(server_dir)
         safe_extract_zip(zip_path, server_dir)
         mount_info = mount_addon(addon_path, server_dir)
-        binary = Path(args.binary) if args.binary else server_dir / "bedrock_server"
+        binary = Path(args.binary).resolve() if args.binary else server_dir / "bedrock_server"
         result = run_bds_process(
             server_dir,
             logs_dir,

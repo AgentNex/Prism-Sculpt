@@ -299,6 +299,24 @@ def test_run_bds_process_passes_on_ready_and_marker(tmp_path):
     assert "PrismSculpt: initialized phase=1 preview" in log_text
 
 
+def test_run_bds_process_works_with_relative_server_and_log_dirs(tmp_path, monkeypatch):
+    server_dir = tmp_path / "server"
+    server_dir.mkdir()
+    write_fake_binary(
+        server_dir,
+        "import time\n"
+        "print('Server started.', flush=True)\n"
+        "print('[PrismSculpt] PrismSculpt: initialized phase=1 preview', flush=True)\n"
+        "time.sleep(30)\n",
+    )
+    monkeypatch.chdir(tmp_path)
+    result = run_bds_smoke.run_bds_process(
+        Path("server"), Path("logs"), ready_timeout=5.0, boot_window=0.2
+    )
+    assert result.ok is True, result.message
+    assert (tmp_path / "logs" / "bds.log").is_file()
+
+
 def test_run_bds_process_fails_when_marker_missing(tmp_path):
     server_dir = tmp_path / "server"
     server_dir.mkdir()
