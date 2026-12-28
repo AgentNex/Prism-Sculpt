@@ -298,7 +298,10 @@ export function isColorCriticalEligible(
     );
   }
   const requiredFlags = options.requiredFlags;
-  if (requiredFlags !== undefined && color.flags < requiredFlags) {
+  if (
+    requiredFlags !== undefined &&
+    (color.flags & requiredFlags) !== requiredFlags
+  ) {
     return failColor(
       "flags_unmet",
       `Block ${record.id} verified colour flags do not satisfy required flags`,

@@ -11,7 +11,7 @@ import build_pack
 REPO_ROOT = Path(__file__).resolve().parents[2]
 CONFIG_PATH = REPO_ROOT / "config" / "pack-config.json"
 ICON_PATH = REPO_ROOT / "assets" / "pack_icon.png"
-BOOT_MARKER = "PrismSculpt: initialized phase=2 preview"
+BOOT_MARKER = "PrismSculpt: initialized phase=3 preview"
 
 BP_FOLDER = "PrismSculpt_BP"
 RP_FOLDER = "PrismSculpt_RP"

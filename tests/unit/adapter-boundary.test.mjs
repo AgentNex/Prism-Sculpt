@@ -33,7 +33,7 @@ function stripComments(source) {
   return source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/[^\n]*/g, "");
 }
 
-test("pinned @minecraft/server declarations expose the Phase 2 verified APIs", () => {
+test("pinned @minecraft/server declarations expose the Phase 3 verified APIs", () => {
   assert.match(serverDts, /export class BlockTypes\s*\{[\s\S]*?static get\(typeName: string\): BlockType \| undefined;/);
   assert.match(serverDts, /export class BlockTypes\s*\{[\s\S]*?static getAll\(\): BlockType\[\];/);
   assert.match(serverDts, /export class BlockType\s*\{[\s\S]*?readonly id: string;/);
@@ -51,6 +51,9 @@ test("pinned @minecraft/server declarations expose the Phase 2 verified APIs", (
   assert.match(serverDts, /export enum GameMode\s*\{[\s\S]*?Creative = 'Creative',/);
   assert.match(commonDts, /export interface NumberRange\s*\{[\s\S]*?max: number;[\s\S]*?min: number;/);
   assert.match(serverUiDts, /export class ActionFormData\s*\{[\s\S]*?show\(player: minecraftserver\.Player\): Promise<ActionFormResponse>;/);
+  assert.match(serverUiDts, /export class ModalFormData\s*\{[\s\S]*?show\(player: minecraftserver\.Player\): Promise<ModalFormResponse>;/);
+  assert.match(serverDts, /export class BlockPermutation\s*\{[\s\S]*?getAllStates\(\): Record<string, boolean \| number \| string>;/);
+  assert.match(serverDts, /setPermutation\(permutation: BlockPermutation\): void;/);
 });
 
 test("pinned BlockType exposes only the identifier (no invented capability metadata)", () => {
@@ -104,7 +107,7 @@ test("source uses stable APIs only, with no forbidden or network patterns", () =
 });
 
 test("adapter defines Phase 2 boot marker and all required stable wrappers", () => {
-  assert.match(adapterSource, /"PrismSculpt: initialized phase=2 preview"/);
+  assert.match(adapterSource, /"PrismSculpt: initialized phase=3 preview"/);
   const requiredTokens = [
     "initializeRuntime",
     "createActionForm",
@@ -148,6 +151,13 @@ test("adapter defines Phase 2 boot marker and all required stable wrappers", () 
     "showActionMenu",
     "ActionFormData",
     "show(",
+    "showModalForm",
+    "ModalFormData",
+    "formValues",
+    "readBlockStates",
+    "getAllStates",
+    "setBlockWithStates",
+    "sampleNeighborBlocks",
     "sendActionBar",
     "onScreenDisplay",
     "setActionBar",

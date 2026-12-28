@@ -298,6 +298,25 @@ test("colour-critical gating excludes unverified blocks by default and enforces 
   assert.equal(stoneEligible.color.id, "minecraft:stone");
   assert.equal(isColorCriticalEligible(glow, source).code, "color_unverified");
   assert.equal(isColorCriticalEligible(dirt, source, { requiredFlags: 2 }).code, "flags_unmet");
+  assert.equal(isColorCriticalEligible(stone, source, { requiredFlags: 2 }).ok, true);
+  const multiFlagSource = createVerifiedColorSource([
+    colorRecord("minecraft:lapis", { flags: 5 }),
+  ]);
+  const multiFlagLibrary = new BlockLibrary({ colorSource: multiFlagSource });
+  multiFlagLibrary.registry.applyDiscovery({
+    descriptors: [descriptor("minecraft:lapis")],
+    errors: [],
+  });
+  const lapis = multiFlagLibrary.registry.getBlockRecord("minecraft:lapis");
+  // flags=5 has bits 1 and 4 but not bit 2; a numeric >= comparison would wrongly accept it.
+  assert.equal(
+    isColorCriticalEligible(lapis, multiFlagSource, { requiredFlags: 2 }).code,
+    "flags_unmet",
+  );
+  assert.equal(
+    isColorCriticalEligible(lapis, multiFlagSource, { requiredFlags: 5 }).ok,
+    true,
+  );
   assert.equal(
     isColorCriticalEligible(dirt, source, { requiredCapabilities: ["safe_replace"] }).code,
     "unsupported_capability",

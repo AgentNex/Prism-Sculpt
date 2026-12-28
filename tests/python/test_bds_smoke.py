@@ -45,7 +45,7 @@ def make_addon(tmp_path):
     icon = ICON_PATH.read_bytes()
     bundle = (
         'import { system } from "@minecraft/server";\n'
-        'console.info("PrismSculpt: initialized phase=2 preview");\n'
+        'console.info("PrismSculpt: initialized phase=3 preview");\n'
     ).encode("utf-8")
     entries = {
         "PrismSculpt_BP/manifest.json": build_pack.serialize_json(
@@ -283,7 +283,7 @@ def test_run_bds_process_passes_on_ready_and_marker(tmp_path):
         "print('Starting Server', flush=True)\n"
         "print('[Scripting] [INFO] Script engine initialized', flush=True)\n"
         "print('Server started.', flush=True)\n"
-        "print('[PrismSculpt] PrismSculpt: initialized phase=2 preview', flush=True)\n"
+        "print('[PrismSculpt] PrismSculpt: initialized phase=3 preview', flush=True)\n"
         "time.sleep(30)\n",
     )
     logs_dir = tmp_path / "logs"
@@ -297,7 +297,7 @@ def test_run_bds_process_passes_on_ready_and_marker(tmp_path):
     assert result.missing_markers == []
     log_text = (logs_dir / "bds.log").read_text(encoding="utf-8")
     assert "Server started." in log_text
-    assert "PrismSculpt: initialized phase=2 preview" in log_text
+    assert "PrismSculpt: initialized phase=3 preview" in log_text
 
 
 def test_run_bds_process_works_with_relative_server_and_log_dirs(tmp_path, monkeypatch):
@@ -307,7 +307,7 @@ def test_run_bds_process_works_with_relative_server_and_log_dirs(tmp_path, monke
         server_dir,
         "import time\n"
         "print('Server started.', flush=True)\n"
-        "print('[PrismSculpt] PrismSculpt: initialized phase=2 preview', flush=True)\n"
+        "print('[PrismSculpt] PrismSculpt: initialized phase=3 preview', flush=True)\n"
         "time.sleep(30)\n",
     )
     monkeypatch.chdir(tmp_path)
@@ -326,7 +326,7 @@ def test_run_bds_process_copies_content_log_files_into_logs_dir(tmp_path):
         "import time\n"
         "open('ContentLog2026-01-01_00-00-00.txt', 'w').write('content log line\\n')\n"
         "print('Server started.', flush=True)\n"
-        "print('[PrismSculpt] PrismSculpt: initialized phase=2 preview', flush=True)\n"
+        "print('[PrismSculpt] PrismSculpt: initialized phase=3 preview', flush=True)\n"
         "time.sleep(30)\n",
     )
     logs_dir = tmp_path / "logs"
@@ -365,7 +365,7 @@ def test_run_bds_process_fails_on_script_error_in_log(tmp_path):
         "import time\n"
         "print('Server started.', flush=True)\n"
         "print('[Scripting] ReferenceError: bad', flush=True)\n"
-        "print('[PrismSculpt] PrismSculpt: initialized phase=2 preview', flush=True)\n"
+        "print('[PrismSculpt] PrismSculpt: initialized phase=3 preview', flush=True)\n"
         "time.sleep(30)\n",
     )
     logs_dir = tmp_path / "logs"

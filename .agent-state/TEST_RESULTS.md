@@ -4,6 +4,20 @@ Record only commands actually executed and outputs actually observed. Never fabr
 
 **Current status (2026-12-27):** Phase 2 (Wave 2) is **COMPLETE** and reported; Phase 3 is NOT AUTHORIZED. Phase 2 Tasks 5-13 are implemented and committed on `phase-2` (Tasks 5-12: `cec6f45`, `8c3063c`, `592b7f2`, `403888f`, `85f0b7e`, `24d0a38`, `f0b0b10`, `9e1e91d`; review fixes `cfd0599`; completion docs/state `dbcfa5f`; CI log-parser fix `d573df0`; plus the final CI-evidence state reconciliation commit). The local Phase 2 verification gate PASSED from clean install: 137 Node tests pass, 124 Python tests pass (120 at the initial post-review gate; 124 after the CI log-parser TDD fix), two preview builds are identical (44780 bytes, SHA-256 `5b49b00c0577d55cbec228174d46a7733f202982e3ad09c76f063be77a4e3e62`), archive allowlist verified, `git diff --check` clean. Fresh whole-branch review found no Critical issues and 3 Important issues, all fixed with TDD regression tests. Observed Phase 2 GitHub Actions/BDS runs `52141860593` (`phase-2`) and `52141866493` (`main`) on code-complete commit `d573df0` **passed**, with the CI artifact matching the preview SHA-256 and `bds.log` showing the Phase 2 marker/discovery. Android Checkpoint 1 (end of Phase 2) is **PENDING** awaiting the developer's explicit playtest report; Checkpoints 2-4 are NOT REACHED / PENDING.
 
+**Phase 3 status (2026-12-28):** implemented on `phase-3`. Phase 3 CI/BDS runs have **not been observed** at this writing. Checkpoint 2 is **PENDING**. See the Phase 3 gate log below.
+
+## Phase 3 automated test / gate log
+
+| Date (UTC) | Phase/Task | Command | Result | Evidence / Notes |
+| --- | --- | --- | --- | --- |
+| 2026-12-28 | Phase 3 colour math/palette/gradient/dither/similarity/AO/remap/Shape Lock | `npm run typecheck`; `npm run build:test`; `node --test` | PASS | **181 tests, 181 pass, 0 fail** |
+| 2026-12-28 | Phase 3 palette compiler/build validation | `python3 -m pytest -q` | PASS | **131 passed** (includes palette compiler/provenance and build palette validation) |
+| 2026-12-28 | Phase 3 palette reconstruction | Node script comparing `createPaletteColorSource().get(id).srgb` to `data/palette/source_measurements.json` | PASS | 221 records, **0 mismatches** |
+| 2026-12-28 | Phase 3 preview build (run 1) | `python3 build_pack.py` | PASS | **71530 bytes**, SHA-256 `b53ae17afe1148fb168db6c13eea96b62e88bc2b4b787f7b14ae4bd537253c9f`; `Palette: 221 verified entries (target 500, shortfall 279) schema=1 sha256=c7f6ff8c…a81b71` |
+| 2026-12-28 | Phase 3 preview build (run 2) | `python3 build_pack.py` | PASS | Byte-identical to run 1 (`cmp` clean); deterministic |
+| 2026-12-28 | Phase 3 engine blockMap | `node --test tests/unit/engine.test.mjs` | PASS | Mixed per-position fills, uniform fallback, invalid key/id/bounds/unavailable rejection before mutation, cancellation and setBlock failure rollback, undo snapshot pointer |
+| 2026-12-28 | Phase 3 CI/BDS | GitHub Actions `Bedrock CI` | NOT OBSERVED | No Phase 3 run ID/status recorded yet; do not claim a pass |
+
 ## Phase 2 automated test / gate log
 
 | Date (UTC) | Phase/Task | Command | Result | Evidence / Notes |

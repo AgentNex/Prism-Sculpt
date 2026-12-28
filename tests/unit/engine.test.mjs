@@ -1224,3 +1224,110 @@ test("engine accepts selection summaries and validates its constructor options",
     max: { x: 2, y: 4, z: 6 },
   });
 });
+
+test("fill blockMap applies per-position blocks while uniform blockId remains the fallback", () => {
+  const { engine, calls, world } = createHarness({
+    isBlockAvailable: (id) => id === "minecraft:stone" || id === "minecraft:dirt",
+    engineOptions: { workSliceConfig: SINGLE_SLICE },
+  });
+  const bounds = {
+    min: { x: 0, y: 0, z: 0 },
+    max: { x: 1, y: 0, z: 0 },
+  };
+  const blockMap = {
+    "0,0,0": "minecraft:dirt",
+    "1,0,0": "minecraft:stone",
+  };
+  const started = engine.startFill(
+    makeRequest({ bounds, blockId: "minecraft:stone", blockMap, label: "Mixed fill" }),
+  );
+  assert.equal(started.ok, true, `startFill failed: ${started.code} ${started.message}`);
+  assert.equal(started.blockId, "minecraft:stone");
+  const { outcome } = driveToOutcome(engine);
+  assert.ok(outcome);
+  assert.equal(outcome.ok, true);
+  assert.equal(outcome.applied, 2);
+  assert.deepEqual(
+    calls.setBlock.map((call) => [positionKey(call.position), call.blockId]),
+    [
+      ["0,0,0", "minecraft:dirt"],
+      ["1,0,0", "minecraft:stone"],
+    ],
+  );
+  assert.equal(world.get("0,0,0"), "minecraft:dirt");
+  assert.equal(world.get("1,0,0"), "minecraft:stone");
+
+  const undone = engine.undo({ gameMode: "creative", dimensionId: OVERWORLD });
+  assert.equal(undone.ok, true);
+  assert.equal(undone.restoredSnapshotId, "prismsculpt:ps_tx_1_before");
+});
+
+test("fill blockMap rejects malformed keys, invalid ids, out-of-bounds positions, and unavailable blocks before mutation", () => {
+  const { engine, calls } = createHarness({
+    isBlockAvailable: (id) => id === "minecraft:stone" || id === "minecraft:dirt",
+  });
+  const request = (blockMap) =>
+    makeRequest({
+      bounds: { min: { x: 0, y: 0, z: 0 }, max: { x: 0, y: 0, z: 0 } },
+      blockMap,
+    });
+
+  for (const [blockMap, code] of [
+    [[], "invalid_block_map"],
+    [{ "0,0,0": "stone" }, "invalid_block_id"],
+    [{ "a,0,0": "minecraft:dirt" }, "invalid_block_map_position"],
+    [{ "1,0,0": "minecraft:dirt" }, "block_map_out_of_bounds"],
+    [{ "0,0,0": "minecraft:gold_block" }, "block_unavailable"],
+  ]) {
+    const result = engine.startFill(request(blockMap));
+    assert.equal(result.ok, false, `expected ${code}`);
+    assert.equal(result.code, code);
+  }
+  assert.equal(calls.setBlock.length, 0);
+  assert.equal(calls.save.length, 0);
+});
+
+test("fill blockMap cancellation and per-position failure roll back through the before snapshot", () => {
+  let cancelled = false;
+  const cancellable = createHarness({
+    isBlockAvailable: (id) => id === "minecraft:stone" || id === "minecraft:dirt",
+    engineOptions: { workSliceConfig: SINGLE_SLICE },
+  });
+  const bounds = { min: { x: 0, y: 0, z: 0 }, max: { x: 1, y: 0, z: 0 } };
+  const started = cancellable.engine.startFill(
+    makeRequest({
+      bounds,
+      blockMap: { "0,0,0": "minecraft:dirt", "1,0,0": "minecraft:stone" },
+      isCancelled: () => cancelled,
+    }),
+  );
+  assert.equal(started.ok, true);
+  cancellable.engine.runTick();
+  assert.equal(cancellable.calls.setBlock.length, 1);
+  cancelled = true;
+  const cancelledTick = cancellable.engine.runTick();
+  assert.equal(cancelledTick.outcome.ok, false);
+  assert.equal(cancelledTick.outcome.status, "rolled_back");
+  assert.equal(cancelledTick.outcome.code, "cancelled");
+
+  const failing = createHarness({
+    isBlockAvailable: (id) => id === "minecraft:stone" || id === "minecraft:dirt",
+    engineOptions: { workSliceConfig: SINGLE_SLICE },
+    setBlock: (dimensionId, position, blockId) =>
+      blockId === "minecraft:dirt"
+        ? { ok: false, code: "set_block_failed", message: "Simulated mixed fill failure" }
+        : { ok: true, blockId },
+  });
+  const failingStarted = failing.engine.startFill(
+    makeRequest({
+      bounds,
+      blockMap: { "0,0,0": "minecraft:dirt", "1,0,0": "minecraft:stone" },
+    }),
+  );
+  assert.equal(failingStarted.ok, true);
+  const failedTick = failing.engine.runTick();
+  assert.equal(failedTick.outcome.ok, false);
+  assert.equal(failedTick.outcome.status, "rolled_back");
+  assert.match(failedTick.outcome.message, /Simulated mixed fill failure/);
+  assert.equal(failing.calls.setBlock.length, 1);
+});

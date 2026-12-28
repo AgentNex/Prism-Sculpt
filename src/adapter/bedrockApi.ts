@@ -35,7 +35,7 @@ import {
 } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 
-export const BOOT_MARKER = "PrismSculpt: initialized phase=2 preview";
+export const BOOT_MARKER = "PrismSculpt: initialized phase=3 preview";
 
 export interface BlockPosition {
   x: number;
@@ -122,6 +122,58 @@ export interface ActionMenuSpec {
   title: string;
   body: string;
   buttons: readonly string[];
+}
+
+export type BlockStateValue = string | number | boolean;
+
+export type ModalFormField =
+  | { kind: "text"; label: string; placeholder?: string; defaultValue?: string }
+  | {
+      kind: "slider";
+      label: string;
+      min: number;
+      max: number;
+      step?: number;
+      defaultValue?: number;
+    }
+  | { kind: "toggle"; label: string; defaultValue?: boolean }
+  | {
+      kind: "dropdown";
+      label: string;
+      options: readonly string[];
+      defaultValueIndex?: number;
+    }
+  | { kind: "divider" }
+  | { kind: "header"; text: string }
+  | { kind: "label"; text: string };
+
+export interface ModalFormSpec {
+  title: string;
+  fields: readonly ModalFormField[];
+  submitLabel?: string;
+}
+
+export type ModalFormValue = string | number | boolean | undefined;
+
+export type ModalFormResult =
+  | { canceled: true }
+  | { canceled: false; values: readonly ModalFormValue[] };
+
+export interface BlockStatesResult {
+  ok: true;
+  blockId: string;
+  states: Readonly<Record<string, BlockStateValue>>;
+}
+
+export type BlockStatesOutcome =
+  | BlockStatesResult
+  | { ok: false; code: string; message: string };
+
+export interface NeighborInspection {
+  dx: number;
+  dy: number;
+  dz: number;
+  inspection: BlockInspectionResult;
 }
 
 export interface PrismSculptMenuTrigger {
@@ -284,6 +336,152 @@ export function createActionForm(): ActionFormData {
 
 export function createModalForm(): ModalFormData {
   return new ModalFormData();
+}
+
+/**
+ * Shows a validated modal form and returns its control values in field order.
+ * Non-control fields (divider/header/label) do not produce form values.
+ * Cancellation, a missing player, or a malformed response returns canceled.
+ */
+export async function showModalForm(
+  playerId: string,
+  spec: ModalFormSpec,
+): Promise<ModalFormResult> {
+  if (
+    typeof spec !== "object" ||
+    spec === null ||
+    typeof spec.title !== "string" ||
+    !Array.isArray(spec.fields)
+  ) {
+    return { canceled: true };
+  }
+  const player = findPlayer(playerId);
+  if (player === undefined) {
+    return { canceled: true };
+  }
+  try {
+    const form = new ModalFormData();
+    form.title(spec.title);
+    const controls: number[] = [];
+    for (let index = 0; index < spec.fields.length; index += 1) {
+      const field = spec.fields[index];
+      if (typeof field !== "object" || field === null) {
+        return { canceled: true };
+      }
+      switch (field.kind) {
+        case "divider":
+          form.divider();
+          break;
+        case "header":
+          if (typeof field.text !== "string") {
+            return { canceled: true };
+          }
+          form.header(field.text);
+          break;
+        case "label":
+          if (typeof field.text !== "string") {
+            return { canceled: true };
+          }
+          form.label(field.text);
+          break;
+        case "text":
+          if (typeof field.label !== "string") {
+            return { canceled: true };
+          }
+          form.textField(
+            field.label,
+            field.placeholder ?? "",
+            ...(field.defaultValue !== undefined
+              ? [{ defaultValue: field.defaultValue }]
+              : []),
+          );
+          controls.push(index);
+          break;
+        case "slider":
+          if (
+            typeof field.label !== "string" ||
+            !isFiniteNumber(field.min) ||
+            !isFiniteNumber(field.max) ||
+            field.max < field.min
+          ) {
+            return { canceled: true };
+          }
+          form.slider(
+            field.label,
+            field.min,
+            field.max,
+            {
+              ...(field.step !== undefined ? { valueStep: field.step } : {}),
+              ...(field.defaultValue !== undefined
+                ? { defaultValue: field.defaultValue }
+                : {}),
+            },
+          );
+          controls.push(index);
+          break;
+        case "toggle":
+          if (typeof field.label !== "string") {
+            return { canceled: true };
+          }
+          form.toggle(
+            field.label,
+            field.defaultValue !== undefined
+              ? { defaultValue: field.defaultValue }
+              : {},
+          );
+          controls.push(index);
+          break;
+        case "dropdown":
+          if (
+            typeof field.label !== "string" ||
+            !Array.isArray(field.options) ||
+            field.options.length === 0 ||
+            !field.options.every((option: string) => typeof option === "string")
+          ) {
+            return { canceled: true };
+          }
+          form.dropdown(
+            field.label,
+            [...field.options],
+            field.defaultValueIndex !== undefined
+              ? { defaultValueIndex: field.defaultValueIndex }
+              : {},
+          );
+          controls.push(index);
+          break;
+        default:
+          return { canceled: true };
+      }
+    }
+    if (typeof spec.submitLabel === "string" && spec.submitLabel.length > 0) {
+      form.submitButton(spec.submitLabel);
+    }
+    const response = await form.show(player);
+    if (typeof response !== "object" || response === null) {
+      return { canceled: true };
+    }
+    if (Reflect.get(response, "canceled") === true) {
+      return { canceled: true };
+    }
+    const rawValues: unknown = Reflect.get(response, "formValues");
+    if (!Array.isArray(rawValues)) {
+      return { canceled: false, values: Object.freeze(controls.map(() => undefined)) };
+    }
+    const values: ModalFormValue[] = controls.map((controlIndex) => {
+      const raw: unknown = rawValues[controlIndex];
+      if (
+        typeof raw === "string" ||
+        typeof raw === "boolean" ||
+        (typeof raw === "number" && Number.isFinite(raw))
+      ) {
+        return raw;
+      }
+      return undefined;
+    });
+    return { canceled: false, values: Object.freeze(values) };
+  } catch {
+    return { canceled: true };
+  }
 }
 
 /**
@@ -529,6 +727,197 @@ export function setBlockType(dimensionId: string, position: BlockPosition, block
     };
   }
   return { ok: true, blockId };
+}
+
+/**
+ * Reads a block's verified permutation states through the stable
+ * BlockPermutation API. Values are plain primitives; nothing is inferred.
+ */
+export function readBlockStates(
+  dimensionId: string,
+  position: BlockPosition,
+): BlockStatesOutcome {
+  if (!isValidPosition(position)) {
+    return { ok: false, code: "invalid_position", message: "Block position must be finite integers" };
+  }
+  const resolved = getDimensionOrError(dimensionId);
+  if (!resolved.ok) {
+    return resolved;
+  }
+  try {
+    const block = resolved.dimension.getBlock(toVector3(position));
+    if (block === undefined || block.isValid === false || typeof block.typeId !== "string") {
+      return {
+        ok: false,
+        code: "unloaded_or_missing_block",
+        message: `Block at ${position.x},${position.y},${position.z} is unloaded or missing`,
+      };
+    }
+    const permutation: unknown = Reflect.get(block, "permutation");
+    if (typeof permutation !== "object" || permutation === null) {
+      return { ok: false, code: "states_unavailable", message: "Block permutation is unavailable" };
+    }
+    const getAllStates: unknown = Reflect.get(permutation, "getAllStates");
+    if (typeof getAllStates !== "function") {
+      return { ok: false, code: "states_unavailable", message: "Block states are unavailable" };
+    }
+    const rawStates: unknown = Reflect.apply(getAllStates, permutation, []);
+    if (typeof rawStates !== "object" || rawStates === null) {
+      return { ok: false, code: "states_unavailable", message: "Block states were not an object" };
+    }
+    const states: Record<string, BlockStateValue> = {};
+    for (const key of Object.keys(rawStates).sort()) {
+      const value: unknown = Reflect.get(rawStates, key);
+      if (
+        typeof value === "string" ||
+        typeof value === "boolean" ||
+        (typeof value === "number" && Number.isFinite(value))
+      ) {
+        states[key] = value;
+      } else {
+        return {
+          ok: false,
+          code: "states_unavailable",
+          message: `Block state ${key} has an unsupported value`,
+        };
+      }
+    }
+    return { ok: true, blockId: block.typeId, states: Object.freeze(states) };
+  } catch (error) {
+    return {
+      ok: false,
+      code: "states_unavailable",
+      message: `Could not read block states: ${toErrorMessage(error)}`,
+    };
+  }
+}
+
+/**
+ * Applies a block type plus exact permutation states. The state combination is
+ * resolved by the engine first; unsupported combinations fail safely.
+ */
+export function setBlockWithStates(
+  dimensionId: string,
+  position: BlockPosition,
+  blockId: string,
+  states: Readonly<Record<string, BlockStateValue>> = {},
+): SetBlockResult {
+  if (!isValidPosition(position)) {
+    return { ok: false, code: "invalid_position", message: "Block position must be finite integers" };
+  }
+  if (typeof blockId !== "string" || blockId.length === 0) {
+    return { ok: false, code: "invalid_block_id", message: "Block id must be a non-empty string" };
+  }
+  if (typeof states !== "object" || states === null || Array.isArray(states)) {
+    return { ok: false, code: "invalid_states", message: "Block states must be an object" };
+  }
+  for (const [key, value] of Object.entries(states)) {
+    if (
+      typeof value !== "string" &&
+      typeof value !== "boolean" &&
+      !(typeof value === "number" && Number.isFinite(value))
+    ) {
+      return {
+        ok: false,
+        code: "invalid_states",
+        message: `Block state ${key} must be a string, boolean or finite number`,
+      };
+    }
+  }
+  const resolved = getDimensionOrError(dimensionId);
+  if (!resolved.ok) {
+    return resolved;
+  }
+  let permutation: BlockPermutation;
+  try {
+    const resolve = BlockPermutation.resolve as unknown as (
+      ...args: unknown[]
+    ) => BlockPermutation;
+    permutation = resolve(blockId, states);
+  } catch (error) {
+    return {
+      ok: false,
+      code: "invalid_block_state",
+      message: `BlockPermutation.resolve failed for ${blockId}: ${toErrorMessage(error)}`,
+    };
+  }
+  let block: ReturnType<Dimension["getBlock"]>;
+  try {
+    block = resolved.dimension.getBlock(toVector3(position));
+  } catch (error) {
+    return {
+      ok: false,
+      code: "unloaded_or_missing_block",
+      message: `Block at ${position.x},${position.y},${position.z} could not be read: ${toErrorMessage(error)}`,
+    };
+  }
+  if (block === undefined || block.isValid === false) {
+    return {
+      ok: false,
+      code: "unloaded_or_missing_block",
+      message: `Block at ${position.x},${position.y},${position.z} is unloaded or missing; refusing to edit`,
+    };
+  }
+  try {
+    block.setPermutation(permutation);
+  } catch (error) {
+    return {
+      ok: false,
+      code: "set_block_failed",
+      message: `Could not set block at ${position.x},${position.y},${position.z}: ${toErrorMessage(error)}`,
+    };
+  }
+  return { ok: true, blockId };
+}
+
+/**
+ * Inspects the six (or supplied) neighbour offsets around a position. Every
+ * unreadable neighbour stays an explicit unknown inspection, never air.
+ */
+export function sampleNeighborBlocks(
+  dimensionId: string,
+  center: BlockPosition,
+  offsets: readonly { readonly dx: number; readonly dy: number; readonly dz: number }[] = [
+    { dx: -1, dy: 0, dz: 0 },
+    { dx: 1, dy: 0, dz: 0 },
+    { dx: 0, dy: -1, dz: 0 },
+    { dx: 0, dy: 1, dz: 0 },
+    { dx: 0, dy: 0, dz: -1 },
+    { dx: 0, dy: 0, dz: 1 },
+  ],
+): readonly NeighborInspection[] {
+  if (!isValidPosition(center) || !Array.isArray(offsets)) {
+    return Object.freeze([]);
+  }
+  const samples: NeighborInspection[] = [];
+  for (const offset of offsets) {
+    if (
+      typeof offset !== "object" ||
+      offset === null ||
+      !isFiniteInteger(offset.dx) ||
+      !isFiniteInteger(offset.dy) ||
+      !isFiniteInteger(offset.dz)
+    ) {
+      continue;
+    }
+    const position = {
+      x: center.x + offset.dx,
+      y: center.y + offset.dy,
+      z: center.z + offset.dz,
+    };
+    if (!isValidPosition(position)) {
+      continue;
+    }
+    samples.push(
+      Object.freeze({
+        dx: offset.dx,
+        dy: offset.dy,
+        dz: offset.dz,
+        inspection: inspectBlock(dimensionId, position),
+      }),
+    );
+  }
+  return Object.freeze(samples);
 }
 
 function sampleAxisValues(min: number, max: number, maxCount: number): number[] {

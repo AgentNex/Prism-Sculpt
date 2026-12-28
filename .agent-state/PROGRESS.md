@@ -56,9 +56,24 @@ Progress ledger for PrismSculpt (product `PrismSculpt`, `prismsculpt:` namespace
   - Docs/state/memory reconciled; Checkpoint 1 remains **PENDING** awaiting developer report; Phase 2 report delivered; stopped before Phase 3.
 - **Phase 2 outcome:** **COMPLETE** (preview only). Local gate and fresh review complete; observed CI/BDS runs `52141860593`/`52141866493` passed on code-complete commit `d573df0`; final state commit recorded in `TEST_RESULTS.md`. Phase 3 not started/not authorized; requires explicit developer `CONTINUE`.
 
-## Phase 3 (Wave 3) - NOT STARTED (not authorized)
+## Phase 3 (Wave 3) - IMPLEMENTED (Checkpoint 2 PENDING)
 
-Verified palette compiler/provenance/versioned colour-data validation (immutable `palette_db.js` only, not fixed runtime block list); Oklab/HSV, registry-backed catalogue/selector with `color_unverified` indicators, gradients, dithering, similarity, AO, Shape Lock capability gating, color UI wiring, dynamic-block/no-rebuild and registry/colour separation tests, Checkpoint 2 (including documented in-game discovery procedure).
+- [x] **Task 14 - Pure colour math foundation** - **DONE** (`e86c6c8`)
+  - `src/color/{types,srgb,oklab,hsv}.ts`: sRGB transfer functions, standard Oklab forward/inverse/distance/lerp, HSV conversion/wrap/clamp, one documented contrast-then-brightness adjustment, `PaletteFlags` frozen runtime object, variance weight 0.05, AO/dither defaults; tests for reference vectors, round-trips, invalid inputs.
+- [x] **Task 15 - Verified palette extraction/compiler and generated database** - **DONE** (`a0cae7d`)
+  - `tools/palette/{texture_metrics,compile_palette}.py`, `data/palette/{config,overrides,source_measurements}.json`, `SOURCES.md`, `palette-report.json`, generated `src/color/palette_db.js` + `.d.ts`, Python tests. Source `MCBlockColors` MIT commit `e8b3f57…`; **221 verified entries**, target 500, **shortfall 279 reported**; no fabricated entries; `--check` deterministic.
+- [x] **Task 16 - Registry-aware palette scoring/eligibility/unique selection** - **DONE**
+  - `src/color/palette.ts`: `Score = D_oklab + w_v·|v−v_target|`, documented weight, deterministic lexical tie-break, eligibility from registered `color_verified` candidates, greedy unique selection, palette-to-verified-source bridge; bitwise flag check fixed in `src/blocks/compatibility.ts` with TDD regression.
+- [x] **Task 17 - Gradient, dithering, similarity, ambient occlusion** - **DONE**
+  - `src/color/gradient.ts` (one/two/three-stop Oklab, shortage warning, no duplicates), `dithering.ts` (periodic Bayer 2/4/8…, seeded normalized 3D Simplex, linear/radial/3D dithered selection), `similarity.ts` (explainable distance/variance scores), `ambientOcclusion.ts` (six weighted cardinal neighbours, unknown excluded from numerator/denominator, ridge setting, clamp, inspection mapping).
+- [x] **Task 18 - HSV remap, Shape Lock, catalogue/colour UI, adapter, engine blockMap** - **DONE**
+  - `src/color/{remap,shapeLock}.ts`; `src/ui/colorWorkflows.ts`; menu actions `block_catalogue`/`color_tools`; controller modal flows for catalogue, gradient, HSV, similar, dither, AO, Shape Lock; adapter `showModalForm`, `readBlockStates`, `setBlockWithStates`, `sampleNeighborBlocks`; engine validated per-position `blockMap` with uniform fallback, availability/bounds checks, rollback/cancel/history tests.
+- [x] **Task 19 - Phase 3 preview build, palette embedding, reports, docs** - **DONE**
+  - `build_pack.py` validates palette report/database (schema/count/ordering/provenance/bytes/SHA-256), verifies palette metadata in the bundled script, records palette metadata in `build-metadata.json`, prints palette summary; `BOOT_MARKER` is Phase 3; `docs/PALETTE_METRICS.md` and `docs/REGISTRY_COLOR_SEPARATION.md` created; ARCHITECTURE/DATA_SCHEMAS/TESTING/API_COMPATIBILITY/TOOL_REFERENCE/ANDROID_INSTALL/README updated.
+- [x] **Task 20 - Phase 3 gate, review, docs/state, push/CI/BDS, Checkpoint 2 card, report** - **IN PROGRESS at handoff**
+  - Local gate: typecheck PASS; **181 Node tests pass**; **131 Python tests pass**; deterministic preview twice **71530 bytes SHA-256 `b53ae17afe1148fb168db6c13eea96b62e88bc2b4b787f7b14ae4bd537253c9f`**; palette reconstruction matches all 221 source measurements; `git diff --check` clean.
+  - Fresh whole-branch review and TDD fix pass recorded with the phase report; Minors deferred are listed there.
+  - Phase 3 CI/BDS runs: **NOT YET OBSERVED** at this writing; Checkpoint 2 remains **PENDING** awaiting developer playtest.
 
 ## Phase 4 (Wave 4) - NOT STARTED (not authorized)
 

@@ -232,6 +232,7 @@ interface ActiveFill {
   readonly volume: number;
   readonly sliceConfig: WorkSliceConfig;
   readonly isCancelled: (() => unknown) | undefined;
+  readonly blockMap: ReadonlyMap<string, string> | undefined;
   applied: number;
   finalOutcome: FillOutcome | undefined;
 }
@@ -306,6 +307,76 @@ function resolveLabel(value: unknown): string | EngineFailure {
     return failure("invalid_label", "Fill label must be a non-empty string");
   }
   return value.trim();
+}
+
+interface BlockMapEntry {
+  readonly key: string;
+  readonly position: BlockPosition;
+  readonly blockId: string;
+}
+
+function parseBlockMap(
+  raw: unknown,
+): { readonly entries: readonly BlockMapEntry[] } | EngineFailure {
+  if (!isRecord(raw)) {
+    return failure("invalid_block_map", "blockMap must be an object of 'x,y,z' block ids");
+  }
+  const entries: BlockMapEntry[] = [];
+  const seen = new Set<string>();
+  for (const [rawKey, rawValue] of Object.entries(raw)) {
+    const match = /^(-?\d+),(-?\d+),(-?\d+)$/.exec(rawKey);
+    if (match === null) {
+      return failure(
+        "invalid_block_map_position",
+        `blockMap key ${rawKey} must be a canonical 'x,y,z' integer position`,
+      );
+    }
+    const x = Number(match[1]);
+    const y = Number(match[2]);
+    const z = Number(match[3]);
+    if (
+      !Number.isSafeInteger(x) ||
+      !Number.isSafeInteger(y) ||
+      !Number.isSafeInteger(z) ||
+      `${x},${y},${z}` !== rawKey
+    ) {
+      return failure(
+        "invalid_block_map_position",
+        `blockMap key ${rawKey} must be a canonical 'x,y,z' integer position`,
+      );
+    }
+    if (seen.has(rawKey)) {
+      return failure("invalid_block_map_position", `blockMap has duplicate key ${rawKey}`);
+    }
+    seen.add(rawKey);
+    const identifier = validateBlockIdentifier(rawValue);
+    if (!identifier.ok) {
+      return failure(identifier.code, identifier.message);
+    }
+    entries.push(
+      Object.freeze({
+        key: rawKey,
+        position: Object.freeze({ x, y, z }),
+        blockId: identifier.id,
+      }),
+    );
+  }
+  return { entries: Object.freeze(entries) };
+}
+
+function isPositionWithinBounds(position: BlockPosition, bounds: BlockBounds): boolean {
+  return (
+    position.x >= bounds.min.x &&
+    position.x <= bounds.max.x &&
+    position.y >= bounds.min.y &&
+    position.y <= bounds.max.y &&
+    position.z >= bounds.min.z &&
+    position.z <= bounds.max.z
+  );
+}
+
+function positionKey(position: BlockPosition): string {
+  return `${position.x},${position.y},${position.z}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -507,6 +578,24 @@ export class TransactionEngine {
       return failure(boundsSafety.code, boundsSafety.message);
     }
 
+    const rawBlockMap: unknown = Reflect.get(request, "blockMap");
+    let blockMapEntries: readonly BlockMapEntry[] = [];
+    if (rawBlockMap !== undefined) {
+      const parsedMap = parseBlockMap(rawBlockMap);
+      if ("ok" in parsedMap) {
+        return parsedMap;
+      }
+      blockMapEntries = parsedMap.entries;
+      for (const entry of blockMapEntries) {
+        if (!isPositionWithinBounds(entry.position, boundsSafety.bounds)) {
+          return failure(
+            "block_map_out_of_bounds",
+            `blockMap position ${entry.key} is outside the fill bounds`,
+          );
+        }
+      }
+    }
+
     let rawChunkStatus: unknown;
     try {
       rawChunkStatus = this.ports.checkChunks(dimensionId, boundsSafety.bounds);
@@ -536,6 +625,38 @@ export class TransactionEngine {
         `Block ${identifier.id} is not available in this world`,
       );
     }
+    const mapBlockIds = [
+      ...new Set(blockMapEntries.map((entry) => entry.blockId)),
+    ]
+      .filter((blockId) => blockId !== identifier.id)
+      .sort();
+    for (const mapBlockId of mapBlockIds) {
+      let mapAvailable: unknown;
+      try {
+        mapAvailable = this.ports.isBlockAvailable(mapBlockId);
+      } catch (error) {
+        return failure(
+          "availability_check_failed",
+          `Block availability check failed: ${errorMessage(error)}`,
+        );
+      }
+      if (typeof mapAvailable !== "boolean") {
+        return failure(
+          "availability_check_failed",
+          "Block availability check must return a boolean",
+        );
+      }
+      if (!mapAvailable) {
+        return failure(
+          "block_unavailable",
+          `Block ${mapBlockId} is not available in this world`,
+        );
+      }
+    }
+    const blockMap =
+      blockMapEntries.length > 0
+        ? new Map(blockMapEntries.map((entry) => [entry.key, entry.blockId] as const))
+        : undefined;
 
     const rawFeature: unknown = Reflect.get(request, "feature");
     const rawBlockRecord: unknown = Reflect.get(request, "blockRecord");
@@ -591,6 +712,7 @@ export class TransactionEngine {
       volume: boundsSafety.volume,
       sliceConfig,
       isCancelled,
+      blockMap,
       applied: 0,
       finalOutcome: undefined,
     };
@@ -627,9 +749,11 @@ export class TransactionEngine {
 
   private applyBatch(active: ActiveFill, batch: WorkBatch): FillFailureInfo | undefined {
     for (const position of batch.positions) {
+      const targetBlockId =
+        active.blockMap?.get(positionKey(position)) ?? active.blockId;
       let raw: unknown;
       try {
-        raw = this.ports.setBlock(active.dimensionId, position, active.blockId);
+        raw = this.ports.setBlock(active.dimensionId, position, targetBlockId);
       } catch (error) {
         return Object.freeze({
           code: "set_block_failed",

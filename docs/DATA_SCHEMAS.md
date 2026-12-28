@@ -1,6 +1,6 @@
 # PrismSculpt Data Schemas
 
-Status note (updated at Phase 2 completion, 2026-12-27): Phase 2 implements the adapter discovery descriptor provider and pure `src/blocks/*` runtime registry/discovery/metadata/classification/compatibility/library modules, including orthogonal statuses, conservative classification, immutable verified-colour source consumption, and `color_unverified` exclusion from colour-critical checks. **No palette database, verified colour records, colour math, catalogue/selector UI, or versioned colour-data bundle exists yet**; those remain Phase 3+ work per `PLAN.md` and `docs/ARCHITECTURE.md`.
+Status note (updated at Phase 3 implementation, 2026-12-28): Phase 3 implements the reproducible verified colour database `src/color/palette_db.js` (221 entries; target 500; shortfall 279 reported) and pure colour intelligence, with registry-backed catalogue and colour tools. Runtime registration remains separate from the immutable colour database, and `color_unverified` blocks remain excluded from colour math by default. Builder/complete UI schemas remain Phase 4+ work.
 
 ## 1. Core separation
 
@@ -49,7 +49,7 @@ Adapter errors, failed lookups, malformed identifiers, and individual discovery 
 
 ## 3. Runtime block record and orthogonal status states
 
-Status dimensions are stored and queried separately; they may coexist for one block. Phase 2 implements these exact state tokens in the runtime registry, while verified-colour status remains `color_unverified` for blocks without an immutable verified record (Phase 3 supplies verified records):
+Status dimensions are stored and queried separately; they may coexist for one block. Phase 2 implements these exact state tokens in the runtime registry; Phase 3 supplies immutable verified colour records for 221 palette entries, while every other registered block remains `color_unverified`:
 
 `discovered`, `registered`, `metadata_verified`, `color_verified`, `color_unverified`, `unsupported`, `unavailable`.
 
@@ -112,22 +112,22 @@ RegisteredBlockRecord
 - Unknown metadata/category remains explicitly `unknown`/unclassified. Never infer full-cube, non-interactive, unaffected-by-gravity, safe-to-replace, or Shape Lock compatibility from identifier or display name.
 - Missing/stale/invalid optional cached registry state must be recoverable by re-running enumeration through the adapter; cache is never authoritative.
 
-## 4. Verified colour record (immutable, Phase 3)
+## 4. Verified colour record (immutable, Phase 3 implemented)
 
-Compiled `palette_db.js` records are keyed by canonical ID and are read-only at runtime. Conceptual fields (matching the existing palette plan):
+Compiled `palette_db.js` records are keyed by canonical ID and are read-only at runtime. The generated `PaletteEntry` schema is:
 
 ```text
-VerifiedColorRecord
+PaletteEntry
   id: string                       # canonical block identifier
-  srgb: [r, g, b]                  # derived/verified sRGB inputs as already specified by palette compiler
-  hsv: { h: number; s: number; v: number }   # h in [0,360), s/v in [0,1]
-  oklab: [L, a, b]                 # verified conversion from sRGB
-  variance: number                 # verified roughness/texture metric v
-  flags: number                    # verified eligibility/category bitmask
-  familyKey?: string               # verified only
-  stateKeys?: readonly string[]    # verified only; Shape Lock requires matching state compatibility
-  provenance?: { source: string; version?: string; license?: string; measurementMethod?: string }
+  lab: [L, a, b]                   # Oklab [0..1, chroma]
+  hsv: [h, s, v]                   # h in [0,360), s/v in [0,1]
+  v: number                       # verified texture luminance variance in [0,1]
+  flags: number                   # PaletteFlags bitmask
+  familyKey?: string              # verified only
+  stateKeys?: readonly string[]   # verified only; Shape Lock requires matching state compatibility
 ```
+
+`createPaletteColorSource()` validates these into `VerifiedColorRecord`s (adding reconstructed sRGB bytes from verified HSV, Oklab, variance and provenance). `PALETTE_METADATA` records schema version, entry count, target/shortfall, source URL/version/date, license, measurement method, transformation parameters and flags; `PALETTE_OUTPUT_SHA256` is the entries hash. Provenance in Phase 3 is `MCBlockColors`, MIT, version `e8b3f57cdd012ada1344d20efce4c157602ecb83`.
 
 - Runtime registry reads these records by canonical ID; it never writes them or derives new records at runtime.
 - A block absent from this database remains registered in the runtime registry as `color_unverified`; it is shown in selector/catalogue with a clear indicator.
@@ -157,7 +157,7 @@ ColorDataBundle (design only; no remote delivery implemented or claimed)
 | --- | --- |
 | Phase 1 | Complete: scaffold/compiler/tests/CI only; no palette data, no registry code, no colour records. |
 | Phase 2 (complete) | Adapter discovery provider/probes and pure `src/blocks/*` typed registry/discovery/metadata/classification/compatibility/library implemented with injected fakes and tests; registry is populated at runtime by a deferred bounded discovery job; no palette data/colour records/colour UI yet. |
-| Phase 3 | Implement verified colour record compiler + immutable `palette_db.js`, registry-backed catalogue/selector, default `color_unverified` exclusion, dynamic-block/no-rebuild acceptance tests. |
+| Phase 3 (complete, pending Checkpoint 2) | Verified colour compiler + immutable `palette_db.js` (221 entries, shortfall 279), pure colour math, registry-backed catalogue, default `color_unverified` exclusion, dynamic-block/no-rebuild acceptance tests, per-position `blockMap` fills. |
 | Phase 4 | Wire all selectors/catalogues/filters/favourites/tool pickers/brushes through registry capability checks; keep catalogues responsive. |
 | Phase 5 | Large synthetic registry/discovery/offline/recovery/performance evidence and hardening. |
 | Phase 6 | Final acceptance audit: discover/register an unbundled block at runtime, expose searchable/filterable without rebuild, keep it `color_unverified`, exclude from colour math, and document limitations. |

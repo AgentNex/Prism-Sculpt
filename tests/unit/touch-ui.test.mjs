@@ -13,6 +13,7 @@ import {
 } from "../../build/test/ui/menus.js";
 import { PrismSculptController } from "../../build/test/ui/controllers.js";
 import { DEFAULT_DISTANCE_LOCK } from "../../build/test/core/selection.js";
+import { candidate } from "./color-test-helpers.mjs";
 
 const OVERWORLD = "minecraft:overworld";
 const NETHER = "minecraft:nether";
@@ -143,6 +144,21 @@ function createHarness(options = {}) {
       return discoveryInfo();
     },
   };
+  if (options.showModal) {
+    ports.showModal = options.showModal;
+  }
+  if (options.getCatalogue) {
+    ports.getCatalogue = options.getCatalogue;
+  }
+  if (options.getColorCandidates) {
+    ports.getColorCandidates = options.getColorCandidates;
+  }
+  if (options.sampleNeighbors) {
+    ports.sampleNeighbors = options.sampleNeighbors;
+  }
+  if (options.shapeLockReport) {
+    ports.shapeLockReport = options.shapeLockReport;
+  }
 
   return {
     controller: new PrismSculptController(ports),
@@ -170,17 +186,19 @@ test("menu model exposes stable action ids, selection and discovery text, and ex
     "undo",
     "redo",
     "discovery_status",
+    "block_catalogue",
+    "color_tools",
     "close",
   ]);
   assert.equal(PHASE_2_TEST_BLOCK_ID, "minecraft:stone");
   assert.equal(PHASE_2_TEST_EDIT_MAX_BLOCKS, 512);
 
-  const mapped = [0, 1, 2, 3, 4, 5, 6].map((index) => resolveMenuAction(index));
+  const mapped = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((index) => resolveMenuAction(index));
   assert.deepEqual(mapped, [...MENU_ACTION_IDS]);
-  for (const invalid of [-1, 7, 1.5, Number.NaN, "0", null, undefined, {}]) {
+  for (const invalid of [-1, 9, 1.5, Number.NaN, "0", null, undefined, {}]) {
     assert.equal(resolveMenuAction(invalid), undefined);
   }
-  assert.equal(isMenuActionId("set_pos1"), true);
+  assert.equal(isMenuActionId("block_catalogue"), true);
   assert.equal(isMenuActionId("colour_picker"), false);
   assert.equal(isMenuActionId(0), false);
 
@@ -203,7 +221,7 @@ test("menu model exposes stable action ids, selection and discovery text, and ex
   assert.equal(Object.isFrozen(model), true);
   assert.equal(Object.isFrozen(model.buttons), true);
   assert.match(model.title, /PrismSculpt/i);
-  assert.match(model.title, /Phase 2/i);
+  assert.match(model.title, /Phase 3/i);
   assert.match(model.body, /minecraft:overworld/);
   assert.match(model.body, /creative/);
   assert.match(model.body, /Pos1:\s*-1,\s*64,\s*2/);
@@ -216,7 +234,7 @@ test("menu model exposes stable action ids, selection and discovery text, and ex
   assert.match(model.body, /enumeration_failed/);
   assert.match(model.body, /Some descriptors were malformed/);
   assert.match(model.body, /color_unverified/);
-  assert.match(model.body, /non-colour/i);
+  assert.match(model.body, /catalogue/i);
   assert.match(model.body, /minecraft:stone/);
   assert.match(model.body, /512/);
 
@@ -236,8 +254,10 @@ test("menu model exposes stable action ids, selection and discovery text, and ex
   assert.match(model.buttons[3].label, /Undo/i);
   assert.match(model.buttons[4].label, /Redo/i);
   assert.match(model.buttons[5].label, /Discovery/i);
-  assert.match(model.buttons[6].label, /Close/i);
-  for (const button of model.buttons) {
+  assert.match(model.buttons[6].label, /catalogue/i);
+  assert.match(model.buttons[7].label, /Colour tools/i);
+  assert.match(model.buttons[8].label, /Close/i);
+  for (const button of model.buttons.slice(0, 6)) {
     assert.doesNotMatch(button.label, /palette|colour picker|color picker|gradient/i);
   }
 
@@ -314,7 +334,7 @@ test("controller opens menus with current state, handles cancelled and closed fo
   assert.equal(harness.messages.length, 0);
 
   // Guard is released after close; cancelled false selection of Close is also safe.
-  harness.setShowMenuResponses([{ canceled: false, selection: 6 }]);
+  harness.setShowMenuResponses([{ canceled: false, selection: 8 }]);
   const closed = await harness.controller.openMenu("player-1");
   assert.equal(closed.ok, true);
   assert.equal(closed.action, "close");
@@ -870,4 +890,147 @@ test("controller validates ports, rejects invalid actions, and isolates message-
   const treatedAsClosed = await missingShow.controller.openMenu("player-1");
   assert.equal(treatedAsClosed.ok, true);
   assert.equal(treatedAsClosed.status, "closed");
+});
+
+test("catalogue action searches by identifier, applies filters, and marks verified/unverified entries", async () => {
+  const filters = [];
+  let modalResponse = { canceled: false, values: ["stone", "all", "all", 10] };
+  const harness = createHarness({
+    showModal: () => modalResponse,
+    getCatalogue(filter) {
+      filters.push(filter);
+      return [
+        {
+          id: "minecraft:stone",
+          colorStatus: "color_verified",
+          metadataVerified: true,
+          category: "full_solid",
+          available: true,
+        },
+        {
+          id: "custom:new_block",
+          colorStatus: "color_unverified",
+          metadataVerified: false,
+          category: "unknown",
+          available: true,
+        },
+      ];
+    },
+  });
+
+  const result = await harness.controller.handleAction("player-1", "block_catalogue");
+  assert.equal(result.ok, true);
+  assert.equal(result.action, "block_catalogue");
+  assert.equal(result.status, "completed");
+  assert.deepEqual(filters, [{ includeUnavailable: true, limit: 10, search: "stone" }]);
+  assert.equal(result.catalogue.length, 2);
+  assert.match(result.message, /minecraft:stone \[color_verified/);
+  assert.match(result.message, /custom:new_block \[color_unverified/);
+  assert.match(result.message, /metadata_unknown/);
+
+  modalResponse = { canceled: true, values: [] };
+  const closed = await harness.controller.handleAction("player-1", "block_catalogue");
+  assert.equal(closed.ok, true);
+  assert.equal(closed.status, "closed");
+
+  modalResponse = { canceled: false, values: ["", "all", "all", 5] };
+  const unavailable = createHarness({
+    showModal: () => modalResponse,
+  });
+  const missing = await unavailable.controller.handleAction("player-1", "block_catalogue");
+  assert.equal(missing.ok, false);
+  assert.equal(missing.code, "catalogue_unavailable");
+});
+
+test("colour tools generate bounded per-position fill plans for gradient, HSV, dithering, AO, similar, and Shape Lock", async () => {
+  const candidates = [
+    candidate("minecraft:a", [0.2, 0, 0], 0.1),
+    candidate("minecraft:b", [0.5, 0, 0], 0.15),
+    candidate("minecraft:c", [0.8, 0, 0], 0.2),
+  ];
+  const modals = [
+    { canceled: false, values: ["Gradient", "minecraft:a", "minecraft:c", 3, 0, 1, 0, 1, 0.35, "linear", true] },
+    { canceled: false, values: ["HSV shift", "minecraft:a", "minecraft:a", 5, 120, 1, 0, 1, 0.35, "linear", true] },
+    { canceled: false, values: ["Dithered gradient", "minecraft:a", "minecraft:c", 5, 0, 1, 0, 1, 0.5, "3d", true] },
+    { canceled: false, values: ["AO shading", "minecraft:a", "minecraft:b", 5, 0, 1, 0, 1, 0.35, "linear", true] },
+    { canceled: false, values: ["Similar blocks", "minecraft:a", "minecraft:b", 2, 0, 1, 0, 1, 0.35, "linear", true] },
+    { canceled: false, values: ["Shape Lock", "minecraft:a", "minecraft:b", 2, 0, 1, 0, 1, 0.35, "linear", true] },
+  ];
+  let raycastCalls = 0;
+  const harness = createHarness({
+    raycast() {
+      raycastCalls += 1;
+      return raycastCalls === 1
+        ? { ok: true, blockId: "minecraft:a", location: { x: 0, y: 0, z: 0 } }
+        : { ok: true, blockId: "minecraft:c", location: { x: 1, y: 0, z: 0 } };
+    },
+    showModal: () => modals.shift(),
+    getColorCandidates: () => candidates,
+    sampleNeighbors: () => [
+      { status: "air" },
+      { status: "air" },
+      { status: "air" },
+      { status: "air" },
+      { status: "air" },
+      { status: "air" },
+    ],
+    shapeLockReport: () => ({
+      ok: true,
+      message: "Shape Lock stairs: minecraft:c",
+      familyKey: "stairs",
+      stateKeys: ["facing", "half"],
+    }),
+  });
+  await harness.controller.handleAction("player-1", "set_pos1");
+  await harness.controller.handleAction("player-1", "set_pos2");
+
+  const gradient = await harness.controller.handleAction("player-1", "color_tools");
+  assert.equal(gradient.ok, true);
+  assert.equal(gradient.status, "started");
+  assert.deepEqual(gradient.palette, ["minecraft:a", "minecraft:b", "minecraft:c"]);
+  assert.equal(harness.fills.length, 1);
+  assert.equal(harness.fills[0].blockId, "minecraft:a");
+  assert.deepEqual(Object.keys(harness.fills[0].blockMap).sort(), ["0,0,0", "1,0,0"]);
+  assert.equal(harness.fills[0].blockMap["0,0,0"], "minecraft:a");
+  assert.equal(harness.fills[0].blockMap["1,0,0"], "minecraft:c");
+  assert.equal(harness.fills[0].limits.maxBlocks, 4096);
+
+  const hsv = await harness.controller.handleAction("player-1", "color_tools");
+  assert.equal(hsv.ok, true);
+  assert.equal(harness.fills.length, 2);
+  assert.equal(
+    new Set(Object.values(harness.fills[1].blockMap)).size,
+    1,
+    "HSV remap fills one selected candidate uniformly",
+  );
+
+  const dithered = await harness.controller.handleAction("player-1", "color_tools");
+  assert.equal(dithered.ok, true);
+  assert.equal(harness.fills.length, 3);
+  assert.equal(Object.keys(harness.fills[2].blockMap).length, 2);
+
+  const ao = await harness.controller.handleAction("player-1", "color_tools");
+  assert.equal(ao.ok, true, ao.message);
+  assert.equal(harness.fills.length, 4);
+  assert.equal(Object.keys(harness.fills[3].blockMap).length, 2);
+
+  const similar = await harness.controller.handleAction("player-1", "color_tools");
+  assert.equal(similar.ok, true);
+  assert.match(similar.message, /Similar to minecraft:a/);
+  assert.equal(harness.fills.length, 4, "report-only tools never start a fill");
+
+  const shape = await harness.controller.handleAction("player-1", "color_tools");
+  assert.equal(shape.ok, true);
+  assert.match(shape.message, /Shape Lock stairs/);
+  assert.equal(harness.fills.length, 4);
+
+  // Empty verified candidate pool refuses colour tools instead of inventing colour.
+  const empty = createHarness({
+    showModal: () => ({ canceled: false, values: [] }),
+    getColorCandidates: () => [],
+  });
+  const refused = await empty.controller.handleAction("player-1", "color_tools");
+  assert.equal(refused.ok, false);
+  assert.equal(refused.code, "no_color_candidates");
+  assert.match(refused.message, /verified colour candidates/i);
 });

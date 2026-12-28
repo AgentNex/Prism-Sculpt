@@ -8,7 +8,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "build:test": "tsc -p tsconfig.test.json",
+    "build:test": "tsc -p tsconfig.test.json && node --input-type=module -e \"import { copyFileSync } from 'node:fs'; copyFileSync('src/color/palette_db.js', 'build/test/color/palette_db.js');\"",
     "test:node": "npm run build:test && node --test",
     "test": "npm run test:node",
     "build": "python3 build_pack.py"

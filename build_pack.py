@@ -1,16 +1,14 @@
 #!/usr/bin/env python3
-"""Deterministic Phase 2 build pipeline for PrismSculpt.
+"""Deterministic Phase 3 build pipeline for PrismSculpt.
 
 Usage:
     python3 build_pack.py [--mode preview|release] [--config config/pack-config.json]
 
-Phase 2 is a preview-only runtime integration: this script type-checks the
-TypeScript source, bundles the full runtime entry with local esbuild, generates
-manifests from committed UUIDs, stages only importable BP/RP files, writes
-deterministic archives and SHA-256 sidecars, and reopens/validates every archive
-before it is published to dist/. Release mode still fails clearly until verified
-palette data and release requirements exist (Phase 3 work). No palette data is
-created here.
+Phase 3 is a preview runtime integration: this script validates the generated
+verified palette database, type-checks the TypeScript source, bundles the full
+runtime entry with local esbuild (embedding the immutable palette data), and
+writes deterministic archives and SHA-256 sidecars. Release mode still fails
+clearly until release requirements and versions are explicitly documented.
 """
 
 from __future__ import annotations
@@ -38,7 +36,9 @@ EXPECTED_MIN_ENGINE_VERSION = [1, 21, 90]
 EXPECTED_BP_FOLDER = "PrismSculpt_BP"
 EXPECTED_RP_FOLDER = "PrismSculpt_RP"
 EXPECTED_SCRIPT_ENTRY = "scripts/main.js"
-BOOT_MARKER = "PrismSculpt: initialized phase=2 preview"
+BOOT_MARKER = "PrismSculpt: initialized phase=3 preview"
+PALETTE_REPORT_PATH = "data/palette/palette-report.json"
+PALETTE_SCHEMA_VERSION = "1"
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 MAX_VERSION_COMPONENT = 999
 SEMVER_RE = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$")
@@ -883,6 +883,108 @@ def _verify_dependency_pins(root: Path, config: dict) -> None:
             )
 
 
+def _validate_palette(root: Path) -> dict:
+    report_path = root / PALETTE_REPORT_PATH
+    report = _load_json_file(report_path, "palette report")
+    if not isinstance(report, dict):
+        raise PackBuildError("Palette report must be a JSON object")
+    if report.get("schemaVersion") != PALETTE_SCHEMA_VERSION:
+        raise PackBuildError("Palette report schemaVersion must be '1'")
+    entry_count = report.get("entryCount")
+    target = report.get("targetEntries")
+    shortfall = report.get("shortfall")
+    entries = report.get("entries")
+    for value, label in ((entry_count, "entryCount"), (target, "targetEntries"), (shortfall, "shortfall")):
+        if not _is_int(value) or value < 0:
+            raise PackBuildError(f"Palette report {label} must be a non-negative integer")
+    if not isinstance(entries, list) or len(entries) != entry_count:
+        raise PackBuildError("Palette report entries must match entryCount")
+    if entry_count == 0:
+        raise PackBuildError("Verified palette must not be empty")
+    if target - entry_count != shortfall:
+        raise PackBuildError("Palette report shortfall must equal targetEntries - entryCount")
+    if report.get("schemaValidationPassed") is not True:
+        raise PackBuildError("Palette report must declare schemaValidationPassed")
+    if not isinstance(report.get("shortfallReason"), str) or not report["shortfallReason"]:
+        raise PackBuildError("Palette report must document a shortfall reason")
+    provenance = report.get("provenance")
+    if not isinstance(provenance, dict):
+        raise PackBuildError("Palette report must include provenance")
+    for field in ("source", "url", "version", "extractionDate", "license", "measurementMethod"):
+        if not isinstance(provenance.get(field), str) or not provenance[field]:
+            raise PackBuildError(f"Palette provenance is missing {field}")
+
+    entries_sha = report.get("entriesSha256")
+    file_sha = report.get("fileSha256")
+    for value, label in ((entries_sha, "entriesSha256"), (file_sha, "fileSha256")):
+        if not isinstance(value, str) or re.fullmatch(r"[0-9a-f]{64}", value) is None:
+            raise PackBuildError(f"Palette report {label} must be a lowercase SHA-256")
+    file_bytes = report.get("fileBytes")
+    if not _is_int(file_bytes) or file_bytes <= 0:
+        raise PackBuildError("Palette report fileBytes must be a positive integer")
+    output = report.get("output")
+    if not isinstance(output, str) or output != "src/color/palette_db.js":
+        raise PackBuildError("Palette report output must be src/color/palette_db.js")
+
+    ids: list[str] = []
+    for entry in entries:
+        if not isinstance(entry, dict):
+            raise PackBuildError("Palette entries must be objects")
+        entry_id = entry.get("id")
+        if not isinstance(entry_id, str) or not entry_id:
+            raise PackBuildError("Palette entries must have ids")
+        ids.append(entry_id)
+    if ids != sorted(ids) or len(set(ids)) != len(ids):
+        raise PackBuildError("Palette entry ids must be sorted and unique")
+
+    db_path = root / output
+    try:
+        db_bytes = db_path.read_bytes()
+    except OSError as exc:
+        raise PackBuildError(f"Unable to read palette database {db_path}: {exc}") from exc
+    if len(db_bytes) != file_bytes:
+        raise PackBuildError("Palette database byte size does not match its report")
+    if sha256_hex(db_bytes) != file_sha:
+        raise PackBuildError("Palette database SHA-256 does not match its report")
+    try:
+        db_text = db_bytes.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise PackBuildError("Palette database must be valid UTF-8") from exc
+    if f'PALETTE_SCHEMA_VERSION = "{PALETTE_SCHEMA_VERSION}"' not in db_text:
+        raise PackBuildError("Palette database is missing its schema version")
+    if f'PALETTE_OUTPUT_SHA256 = "{entries_sha}"' not in db_text:
+        raise PackBuildError("Palette database entries hash does not match its report")
+    if f'"entryCount":{entry_count}' not in db_text:
+        raise PackBuildError("Palette database entry count does not match its report")
+    return report
+
+
+def _validate_palette_bundle(data: bytes, report: dict) -> None:
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise PackValidationError("Bundled script is not valid UTF-8") from exc
+    if "PALETTE_METADATA" not in text or "PALETTE_ENTRIES" not in text:
+        raise PackValidationError(
+            "Bundled script does not embed the verified palette database"
+        )
+    if f'"entryCount": {report["entryCount"]}' not in text:
+        raise PackValidationError(
+            "Bundled script palette entry count does not match its report"
+        )
+    source_version = report["provenance"]["version"]
+    if source_version not in text:
+        raise PackValidationError(
+            "Bundled script palette source version does not match its report"
+        )
+    first_entry = report["entries"][0] if report["entries"] else None
+    if isinstance(first_entry, dict) and isinstance(first_entry.get("id"), str):
+        if f'"id": "{first_entry["id"]}"' not in text:
+            raise PackValidationError(
+                "Bundled script does not contain the first verified palette entry"
+            )
+
+
 def _require_local_binary(root: Path, relative: str) -> Path:
     binary = root / relative
     if not binary.is_file():
@@ -941,8 +1043,9 @@ def build_pack(
 ) -> dict:
     if mode == "release":
         raise PackBuildError(
-            "Release mode is unavailable in Phase 2 preview: palette/release "
-            "requirements are not configured yet (Phase 3 work). Use --mode preview."
+            "Release mode is unavailable in Phase 3 preview: the verified palette "
+            "is embedded, but release versions, sign-off and distribution "
+            "requirements are not documented yet. Use --mode preview."
         )
     if mode != "preview":
         raise PackBuildError(f"Unknown build mode {mode!r}; expected 'preview' or 'release'")
@@ -953,6 +1056,7 @@ def build_pack(
         cfg_path = root_path / cfg_path
     config = validate_config(load_config(cfg_path))
 
+    palette_report = _validate_palette(root_path)
     _verify_dependency_pins(root_path, config)
     tsc_bin = _require_local_binary(root_path, "node_modules/.bin/tsc")
     esbuild_bin = _require_local_binary(root_path, "node_modules/.bin/esbuild")
@@ -993,6 +1097,7 @@ def build_pack(
             root_path,
             "esbuild bundle",
         )
+        _validate_palette_bundle(bundle_path.read_bytes(), palette_report)
 
         manifests = generate_manifests(config)
         (bp_dir / "manifest.json").write_text(
@@ -1057,7 +1162,15 @@ def build_pack(
             "serverUi": config["api"]["serverUi"],
         },
         "minEngineVersion": list(config["minEngineVersion"]),
-        "palette": {"configured": False, "entries": 0},
+        "palette": {
+            "configured": True,
+            "entries": palette_report["entryCount"],
+            "targetEntries": palette_report["targetEntries"],
+            "shortfall": palette_report["shortfall"],
+            "schemaVersion": palette_report["schemaVersion"],
+            "entriesSha256": palette_report["entriesSha256"],
+            "fileSha256": palette_report["fileSha256"],
+        },
         "artifacts": artifacts,
     }
 
@@ -1121,7 +1234,12 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Size: {summary['size']} bytes")
     print(f"Pack version: {pack_version}")
     print(f"Module version: {module_version}")
-    print("Palette: not configured (Phase 3 work) (entries: 0)")
+    palette = summary["palette"]
+    print(
+        f"Palette: {palette['entries']} verified entries "
+        f"(target {palette['targetEntries']}, shortfall {palette['shortfall']}) "
+        f"schema={palette['schemaVersion']} sha256={palette['entriesSha256']}"
+    )
     for artifact in summary["artifacts"]:
         print(f"Artifact: {artifact['file']} ({artifact['size']} bytes) sha256={artifact['sha256']}")
     print(f"SHA-256: {summary['sha256']}")

@@ -1,6 +1,6 @@
 # PrismSculpt Manual Playtests
 
-Manual Android playtests for PrismSculpt (`prismsculpt:` namespace) are milestone-only and occur at the four checkpoints defined in the product specification (Section 12). Phase 2 is complete; **Checkpoint 1 is now due and PENDING** — awaiting the developer's explicit Android playtest report. No playtest result is claimed. The 2026-12-27 architecture amendment updated these cards with runtime discovery/registry/catalogue checks and added the documented in-game procedure in `docs/TESTING.md`; Checkpoint 2+ features remain future-phase expectations.
+Manual Android playtests for PrismSculpt (`prismsculpt:` namespace) are milestone-only and occur at the four checkpoints defined in the product specification (Section 12). Phase 3 is implemented; **Checkpoint 1 and Checkpoint 2 are now due and PENDING** - awaiting the developer's explicit Android playtest report. No playtest result is claimed.
 
 Rules:
 
@@ -14,7 +14,7 @@ Rules:
 | Checkpoint | Milestone | Preview build | Status | Developer report / feedback |
 | --- | --- | --- | --- | --- |
 | 1 | End of Phase 2 - selection and undo foundation | Phase 2 preview `.mcaddon` built (44780 bytes, SHA-256 `5b49b00c0577d55cbec228174d46a7733f202982e3ad09c76f063be77a4e3e62`) | **PENDING** (awaiting developer report) | none |
-| 2 | End of Phase 3 - color workflow | not built yet | **NOT REACHED / PENDING** | none |
+| 2 | End of Phase 3 - color workflow | Phase 3 preview `.mcaddon` built (71530 bytes, SHA-256 `b53ae17afe1148fb168db6c13eea96b62e88bc2b4b787f7b14ae4bd537253c9f`) | **PENDING** (awaiting developer report) | none |
 | 3 | End of Phase 4 - builder and brush workflow | not built yet | **NOT REACHED / PENDING** | none |
 | 4 | End of Phase 5 - performance and release-candidate sanity | not built yet | **NOT REACHED / PENDING** | none |
 
@@ -34,17 +34,17 @@ Rules:
 
 ## Checkpoint 2 - End of Phase 3: color workflow
 
-- **Status:** NOT REACHED / PENDING (no playtest requested until Phase 3)
-- **Preview build:** Phase 3 `.mcaddon` - not built yet
+- **Status:** **PENDING** - Phase 3 implemented and locally verified; awaiting developer's explicit Android playtest report. Never mark PASSED from automated tests or without the developer's report.
+- **Preview build:** `dist/PrismSculpt.mcaddon` preview, 71530 bytes, SHA-256 `b53ae17afe1148fb168db6c13eea96b62e88bc2b4b787f7b14ae4bd537253c9f` (install steps in `docs/ANDROID_INSTALL.md`).
 - **Ask the developer to check (follow the documented procedure in `docs/TESTING.md`):**
-  1. Open the registry-backed block catalogue/selector in a compatible disposable test world; search by block identifier and test a category filter. Confirm available blocks—including dynamically discovered blocks not present in bundled verified colour data, if the test world exposes any—are listed, and inspect their `color_unverified`/unknown-status indicators.
-  2. Try selecting a compatible dynamically discovered/registered block for a non-colour operation where supported; confirm it works or is refused with a clear reason when required metadata is unverified.
-  3. Generate a short gradient between two verified visually different blocks; confirm `color_unverified` blocks are not offered in colour-critical selections unless an explicitly labelled fallback is selected, and that no placeholder swatch is presented as measured colour.
-  4. Apply a hue/brightness adjustment to a small disposable selection.
-  5. Compare Shape Lock on/off for a supported stair/slab/wall example when available, and confirm an unverified-family block is preserved/rejected with explanation.
-  6. Undo the operations and inspect whether the original blocks return.
+  1. Open the registry-backed block catalogue in a compatible disposable test world; search by block identifier and test category/colour-status filters. Confirm entries show `color_verified`/`color_unverified`, metadata verified/unknown, category and availability.
+  2. Confirm a dynamically discovered block absent from bundled verified colour data (if exposed by the test world) appears in the catalogue as `color_unverified` and is not offered by colour tools.
+  3. Generate a short gradient between two verified visually different blocks; confirm `color_unverified` blocks are not offered, and that no placeholder swatch is presented as measured colour.
+  4. Apply a small hue/brightness adjustment to a disposable selection; run the dithered gradient and AO shading on a small selection.
+  5. Run Similar blocks and compare Shape Lock for a supported stair/slab example; confirm an unverified-family block is preserved/rejected with explanation.
+  6. Undo the operations and confirm the original blocks return.
 - **Ask for only actionable notes:** unexpected palette choice, visual banding, form friction, shape changes, discovery/catalogue status errors, unknown-block crashes, or undo defects.
-- **Developer feedback:** none yet.
+- **Developer feedback:** none yet (PENDING).
 
 ## Checkpoint 3 - End of Phase 4: builder and brush workflow
 

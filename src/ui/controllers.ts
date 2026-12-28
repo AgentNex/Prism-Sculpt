@@ -12,10 +12,22 @@ import {
   type SelectionSnapshot,
 } from "../core/selection.js";
 import { checkCreativePermission } from "../core/safety.js";
+import { BLOCK_CATEGORIES, type ColorCandidate } from "../blocks/types.js";
+import { COLOR_WEIGHT_VARIANCE } from "../color/types.js";
+import type { HsvAdjustment } from "../color/hsv.js";
+import {
+  buildAoFillPlan,
+  buildDitheredFillPlan,
+  buildGradientFillPlan,
+  buildHsvFillPlan,
+  buildSimilarReport,
+  type FillPlanResult,
+} from "./colorWorkflows.js";
 import type { BlockBounds, BlockPosition } from "../geometry/bounds.js";
 import {
   PHASE_2_TEST_BLOCK_ID,
   PHASE_2_TEST_EDIT_MAX_BLOCKS,
+  PHASE_3_COLOR_EDIT_MAX_BLOCKS,
   buildMenuModel,
   formatDiscoverySummary,
   isMenuActionId,
@@ -23,6 +35,8 @@ import {
   type MenuActionId,
   type MenuDiscoveryError,
   type MenuDiscoveryInfo,
+  type MenuModalResult,
+  type MenuModalSpec,
   type MenuModel,
   type MenuSelectionInfo,
 } from "./menus.js";
@@ -36,6 +50,11 @@ export interface ControllerPorts {
   undo(request: unknown): unknown;
   redo(request: unknown): unknown;
   getDiscoveryStatus(): unknown;
+  showModal?(playerId: string, spec: MenuModalSpec): unknown;
+  getCatalogue?(filter: Record<string, unknown>): unknown;
+  getColorCandidates?(): unknown;
+  sampleNeighbors?(dimensionId: string, position: BlockPosition): unknown;
+  shapeLockReport?(fromId: string): unknown;
 }
 
 export interface PlayerContext {
@@ -63,6 +82,9 @@ export interface ControllerSuccess {
   readonly jobId?: string;
   readonly engineResult?: unknown;
   readonly discoveryStatus?: unknown;
+  readonly palette?: readonly string[];
+  readonly catalogue?: readonly unknown[];
+  readonly workflow?: unknown;
 }
 
 export type ControllerResult = ControllerSuccess | ControllerFailure;
@@ -168,6 +190,25 @@ function isDiscoveryInfo(value: unknown): value is MenuDiscoveryInfo {
   return true;
 }
 
+function formatCatalogueEntry(entry: unknown): string | undefined {
+  if (!isRecord(entry)) {
+    return undefined;
+  }
+  const id = nonEmptyString(Reflect.get(entry, "id"));
+  if (id === undefined) {
+    return undefined;
+  }
+  const rawColorStatus = Reflect.get(entry, "colorStatus");
+  const colorStatus =
+    rawColorStatus === "color_verified" ? "color_verified" : "color_unverified";
+  const metadata =
+    Reflect.get(entry, "metadataVerified") === true ? "metadata_verified" : "metadata_unknown";
+  const category = nonEmptyString(Reflect.get(entry, "category")) ?? "unknown";
+  const availability =
+    Reflect.get(entry, "available") === true ? "available" : "unavailable";
+  return `${id} [${colorStatus}, ${metadata}, ${category}, ${availability}]`;
+}
+
 export class PrismSculptController {
   private readonly ports: ControllerPorts;
   private readonly selections = new Map<string, SelectionState>();
@@ -210,6 +251,58 @@ export class PrismSculptController {
     } catch {
       // A disconnected or failing message port must never abort an action.
     }
+  }
+
+  private async showModalForm(
+    playerId: string,
+    spec: MenuModalSpec,
+  ): Promise<MenuModalResult | ControllerFailure> {
+    const showModal = this.ports.showModal;
+    if (typeof showModal !== "function") {
+      return failure(
+        "modal_unavailable",
+        "This runtime does not provide modal forms for PrismSculpt",
+      );
+    }
+    let raw: unknown;
+    try {
+      raw = await showModal(playerId, spec);
+    } catch (error) {
+      return failure("modal_failed", `Modal form failed: ${errorMessage(error)}`);
+    }
+    if (raw === undefined || raw === null) {
+      return { canceled: true, values: Object.freeze([]) };
+    }
+    if (!isRecord(raw)) {
+      return failure("invalid_modal_response", "Modal response must be an object");
+    }
+    const canceled = Reflect.get(raw, "canceled");
+    if (canceled === true) {
+      return { canceled: true, values: Object.freeze([]) };
+    }
+    if (canceled !== false) {
+      return failure(
+        "invalid_modal_response",
+        "Modal response must declare canceled as true or false",
+      );
+    }
+    const values = Reflect.get(raw, "values");
+    if (!Array.isArray(values)) {
+      return failure("invalid_modal_response", "Modal response values must be an array");
+    }
+    const normalized = [];
+    for (const value of values) {
+      if (
+        value !== undefined &&
+        typeof value !== "string" &&
+        typeof value !== "boolean" &&
+        !(typeof value === "number" && Number.isFinite(value))
+      ) {
+        return failure("invalid_modal_response", "Modal response contains an invalid value");
+      }
+      normalized.push(value);
+    }
+    return { canceled: false, values: Object.freeze(normalized) };
   }
 
   private resolveContext(
@@ -490,12 +583,12 @@ export class PrismSculptController {
     return this.performAction(playerId, context, rawActionId, state);
   }
 
-  private performAction(
+  private async performAction(
     playerId: string,
     context: PlayerContext,
     actionId: MenuActionId,
     existingState?: SelectionState,
-  ): ControllerResult {
+  ): Promise<ControllerResult> {
     switch (actionId) {
       case "close":
         return closedResult();
@@ -511,7 +604,484 @@ export class PrismSculptController {
         return this.applyHistory(playerId, context, "redo");
       case "discovery_status":
         return this.reportDiscoveryStatus(playerId);
+      case "block_catalogue":
+        return this.openBlockCatalogue(playerId);
+      case "color_tools":
+        return this.openColorTools(playerId, context, existingState);
     }
+  }
+
+  private async openBlockCatalogue(playerId: string): Promise<ControllerResult> {
+    const action: MenuActionId = "block_catalogue";
+    const spec: MenuModalSpec = Object.freeze({
+      title: "PrismSculpt Block Catalogue",
+      submitLabel: "Search",
+      fields: Object.freeze([
+        Object.freeze({ kind: "text" as const, label: "Search identifier", placeholder: "" }),
+        Object.freeze({
+          kind: "dropdown" as const,
+          label: "Category",
+          options: Object.freeze(["all", ...BLOCK_CATEGORIES]),
+        }),
+        Object.freeze({
+          kind: "dropdown" as const,
+          label: "Colour status",
+          options: Object.freeze(["all", "color_verified", "color_unverified"]),
+        }),
+        Object.freeze({
+          kind: "slider" as const,
+          label: "Result limit",
+          min: 1,
+          max: 50,
+          step: 1,
+          defaultValue: 20,
+        }),
+      ]),
+    });
+    const response = await this.showModalForm(playerId, spec);
+    if ("ok" in response && response.ok === false) {
+      this.notify(playerId, response.message);
+      return failure(response.code, response.message, action);
+    }
+    const modal = response as MenuModalResult;
+    if (modal.canceled) {
+      return Object.freeze({ ok: true, action, status: "closed" });
+    }
+    const [searchValue, categoryValue, statusValue, limitValue] = modal.values;
+    const search = typeof searchValue === "string" ? searchValue.trim() : "";
+    const category = typeof categoryValue === "string" ? categoryValue : "all";
+    const colorStatus = typeof statusValue === "string" ? statusValue : "all";
+    const limit = typeof limitValue === "number" ? limitValue : 20;
+    if (category !== "all" && !(BLOCK_CATEGORIES as readonly string[]).includes(category)) {
+      return failure("invalid_category", `Unknown block category ${category}`, action);
+    }
+    if (
+      colorStatus !== "all" &&
+      colorStatus !== "color_verified" &&
+      colorStatus !== "color_unverified"
+    ) {
+      return failure("invalid_color_status", `Unknown colour status ${colorStatus}`, action);
+    }
+    if (!Number.isInteger(limit) || limit < 1 || limit > 50) {
+      return failure("invalid_limit", "Catalogue limit must be an integer in [1, 50]", action);
+    }
+    const getCatalogue = this.ports.getCatalogue;
+    if (typeof getCatalogue !== "function") {
+      return failure(
+        "catalogue_unavailable",
+        "This runtime does not provide the block catalogue",
+        action,
+      );
+    }
+    const filter: Record<string, unknown> = {
+      includeUnavailable: true,
+      limit,
+    };
+    if (search.length > 0) {
+      filter.search = search;
+    }
+    if (category !== "all") {
+      filter.category = category;
+    }
+    if (colorStatus !== "all") {
+      filter.colorStatus = colorStatus;
+    }
+    let raw: unknown;
+    try {
+      raw = getCatalogue(filter);
+    } catch (error) {
+      return failure("catalogue_failed", errorMessage(error), action);
+    }
+    if (!Array.isArray(raw)) {
+      return failure("invalid_catalogue_response", "Catalogue must return an array", action);
+    }
+    const entries: unknown[] = [];
+    const lines: string[] = [];
+    for (const entry of raw.slice(0, limit)) {
+      const line = formatCatalogueEntry(entry);
+      if (line === undefined) {
+        return failure("invalid_catalogue_entry", "Catalogue entry is malformed", action);
+      }
+      entries.push(entry);
+      lines.push(line);
+    }
+    const message =
+      entries.length > 0
+        ? `Block catalogue (${entries.length}):\n${lines.join("\n")}`
+        : `Block catalogue: no registered blocks match search=${search || "*"} category=${category} colour=${colorStatus}`;
+    this.notify(playerId, message);
+    return Object.freeze({
+      ok: true,
+      action,
+      status: "completed",
+      message,
+      catalogue: Object.freeze(entries),
+    });
+  }
+
+  private async openColorTools(
+    playerId: string,
+    context: PlayerContext,
+    existingState?: SelectionState,
+  ): Promise<ControllerResult> {
+    const action: MenuActionId = "color_tools";
+    const rawCandidates = this.ports.getColorCandidates?.();
+    if (!Array.isArray(rawCandidates)) {
+      return failure(
+        "color_candidates_unavailable",
+        "This runtime does not provide verified colour candidates",
+        action,
+      );
+    }
+    const candidateIds: string[] = [];
+    for (const entry of rawCandidates) {
+      if (!isRecord(entry)) {
+        return failure("invalid_color_candidates", "Colour candidate is malformed", action);
+      }
+      const id = nonEmptyString(Reflect.get(entry, "id"));
+      if (id === undefined) {
+        return failure("invalid_color_candidates", "Colour candidate has no id", action);
+      }
+      candidateIds.push(id);
+    }
+    const uniqueIds = Object.freeze([...new Set(candidateIds)].sort());
+    if (uniqueIds.length === 0) {
+      return failure(
+        "no_color_candidates",
+        "No verified colour candidates are registered yet; run discovery and verify colour data first",
+        action,
+      );
+    }
+    const candidates = rawCandidates as readonly ColorCandidate[];
+
+    const spec: MenuModalSpec = Object.freeze({
+      title: "PrismSculpt Colour Tools",
+      submitLabel: "Run",
+      fields: Object.freeze([
+        Object.freeze({
+          kind: "dropdown" as const,
+          label: "Tool",
+          options: Object.freeze([
+            "Gradient",
+            "HSV shift",
+            "Similar blocks",
+            "Dithered gradient",
+            "AO shading",
+            "Shape Lock",
+          ]),
+        }),
+        Object.freeze({
+          kind: "dropdown" as const,
+          label: "Primary block",
+          options: uniqueIds,
+        }),
+        Object.freeze({
+          kind: "dropdown" as const,
+          label: "Secondary block (gradient end)",
+          options: uniqueIds,
+          defaultValueIndex: uniqueIds.length > 1 ? 1 : 0,
+        }),
+        Object.freeze({
+          kind: "slider" as const,
+          label: "Steps / result limit",
+          min: 1,
+          max: 16,
+          step: 1,
+          defaultValue: 5,
+        }),
+        Object.freeze({
+          kind: "slider" as const,
+          label: "Hue delta",
+          min: -180,
+          max: 180,
+          step: 1,
+          defaultValue: 0,
+        }),
+        Object.freeze({
+          kind: "slider" as const,
+          label: "Saturation scale",
+          min: 0,
+          max: 2,
+          step: 0.1,
+          defaultValue: 1,
+        }),
+        Object.freeze({
+          kind: "slider" as const,
+          label: "Brightness offset",
+          min: -0.5,
+          max: 0.5,
+          step: 0.05,
+          defaultValue: 0,
+        }),
+        Object.freeze({
+          kind: "slider" as const,
+          label: "Contrast",
+          min: 0,
+          max: 2,
+          step: 0.1,
+          defaultValue: 1,
+        }),
+        Object.freeze({
+          kind: "slider" as const,
+          label: "Dither strength",
+          min: 0,
+          max: 1,
+          step: 0.05,
+          defaultValue: 0.35,
+        }),
+        Object.freeze({
+          kind: "dropdown" as const,
+          label: "Dither mode",
+          options: Object.freeze(["linear", "radial", "3d"]),
+        }),
+        Object.freeze({
+          kind: "toggle" as const,
+          label: "Apply to selection",
+          defaultValue: true,
+        }),
+      ]),
+    });
+    const response = await this.showModalForm(playerId, spec);
+    if ("ok" in response && response.ok === false) {
+      this.notify(playerId, response.message);
+      return failure(response.code, response.message, action);
+    }
+    const modal = response as MenuModalResult;
+    if (modal.canceled) {
+      return Object.freeze({ ok: true, action, status: "closed" });
+    }
+    const [
+      toolValue,
+      primaryValue,
+      secondaryValue,
+      stepsValue,
+      hueValue,
+      saturationValue,
+      brightnessValue,
+      contrastValue,
+      ditherStrengthValue,
+      ditherModeValue,
+      applyValue,
+    ] = modal.values;
+    const tool = typeof toolValue === "string" ? toolValue : "";
+    const primary = typeof primaryValue === "string" ? primaryValue : "";
+    const secondary = typeof secondaryValue === "string" ? secondaryValue : "";
+    const steps = typeof stepsValue === "number" ? stepsValue : 5;
+    const hue = typeof hueValue === "number" ? hueValue : 0;
+    const saturation = typeof saturationValue === "number" ? saturationValue : 1;
+    const brightness = typeof brightnessValue === "number" ? brightnessValue : 0;
+    const contrast = typeof contrastValue === "number" ? contrastValue : 1;
+    const ditherStrength =
+      typeof ditherStrengthValue === "number" ? ditherStrengthValue : 0.35;
+    const ditherMode = typeof ditherModeValue === "string" ? ditherModeValue : "linear";
+    const apply = applyValue === true;
+    const validTools = [
+      "Gradient",
+      "HSV shift",
+      "Similar blocks",
+      "Dithered gradient",
+      "AO shading",
+      "Shape Lock",
+    ];
+    if (
+      !validTools.includes(tool) ||
+      !uniqueIds.includes(primary) ||
+      !uniqueIds.includes(secondary) ||
+      !Number.isInteger(steps) ||
+      steps < 1 ||
+      steps > 16 ||
+      hue < -180 ||
+      hue > 180 ||
+      saturation < 0 ||
+      saturation > 2 ||
+      brightness < -0.5 ||
+      brightness > 0.5 ||
+      contrast < 0 ||
+      contrast > 2 ||
+      ditherStrength < 0 ||
+      ditherStrength > 1 ||
+      (ditherMode !== "linear" && ditherMode !== "radial" && ditherMode !== "3d")
+    ) {
+      return failure("invalid_color_tool_input", "Colour tool form values are invalid", action);
+    }
+
+    if (tool === "Similar blocks") {
+      const report = buildSimilarReport(candidates, {
+        targetId: primary,
+        limit: steps,
+      });
+      if (!report.ok) {
+        this.notify(playerId, report.message);
+        return failure(report.code, report.message, action);
+      }
+      this.notify(playerId, report.message);
+      return Object.freeze({
+        ok: true,
+        action,
+        status: "completed",
+        message: report.message,
+        workflow: report,
+      });
+    }
+    if (tool === "Shape Lock") {
+      const shapeLockReport = this.ports.shapeLockReport;
+      if (typeof shapeLockReport !== "function") {
+        return failure(
+          "shape_lock_unavailable",
+          "This runtime does not provide Shape Lock compatibility data",
+          action,
+        );
+      }
+      let raw: unknown;
+      try {
+        raw = shapeLockReport(primary);
+      } catch (error) {
+        return failure("shape_lock_failed", errorMessage(error), action);
+      }
+      if (!isRecord(raw) || Reflect.get(raw, "ok") !== true || typeof Reflect.get(raw, "message") !== "string") {
+        const message =
+          (isRecord(raw) ? nonEmptyString(Reflect.get(raw, "message")) : undefined) ??
+          "Shape Lock found no compatible candidates";
+        this.notify(playerId, message);
+        return failure(
+          (isRecord(raw) ? nonEmptyString(Reflect.get(raw, "code")) : undefined) ??
+            "shape_lock_failed",
+          message,
+          action,
+        );
+      }
+      const shapeLockMessage = Reflect.get(raw, "message") as string;
+      this.notify(playerId, shapeLockMessage);
+      return Object.freeze({
+        ok: true,
+        action,
+        status: "completed",
+        message: shapeLockMessage,
+        workflow: raw,
+      });
+    }
+
+    const state = this.ensureState(playerId, context.dimensionId, existingState);
+    const selection = state.getSelection();
+    if (!selection.ok) {
+      this.notify(playerId, selection.message);
+      return failure(selection.code, selection.message, action);
+    }
+    if (selection.volume > PHASE_3_COLOR_EDIT_MAX_BLOCKS) {
+      const message = `Selection volume ${selection.volume} exceeds the Phase 3 colour edit limit of ${PHASE_3_COLOR_EDIT_MAX_BLOCKS} blocks`;
+      this.notify(playerId, message);
+      return failure("edit_limit_exceeded", message, action);
+    }
+
+    let plan: FillPlanResult;
+    if (tool === "Gradient") {
+      plan = buildGradientFillPlan(candidates, selection.bounds, {
+        stops: [primary, secondary],
+        steps,
+        maxPositions: PHASE_3_COLOR_EDIT_MAX_BLOCKS,
+      });
+    } else if (tool === "Dithered gradient") {
+      plan = buildDitheredFillPlan(candidates, selection.bounds, {
+        stops: [primary, secondary],
+        mode: ditherMode,
+        strength: ditherStrength,
+        seed: 0,
+        maxPositions: PHASE_3_COLOR_EDIT_MAX_BLOCKS,
+      });
+    } else if (tool === "HSV shift") {
+      plan = buildHsvFillPlan(candidates, selection.bounds, {
+        targetId: primary,
+        adjustment: {
+          hueDelta: hue,
+          saturationScale: saturation,
+          brightnessOffset: brightness,
+          contrast,
+        } satisfies HsvAdjustment,
+        maxPositions: PHASE_3_COLOR_EDIT_MAX_BLOCKS,
+      });
+    } else {
+      const sampleNeighbors = this.ports.sampleNeighbors;
+      if (typeof sampleNeighbors !== "function") {
+        return failure(
+          "neighbor_sampling_unavailable",
+          "This runtime does not provide neighbour sampling for AO shading",
+          action,
+        );
+      }
+      plan = buildAoFillPlan(candidates, selection.bounds, {
+        targetId: primary,
+        varianceWeight: COLOR_WEIGHT_VARIANCE,
+        maxPositions: PHASE_3_COLOR_EDIT_MAX_BLOCKS,
+        sampleNeighbors: (position: BlockPosition) => {
+          const raw = sampleNeighbors(context.dimensionId, position);
+          if (!Array.isArray(raw)) {
+            throw new RangeError("Neighbour sampling must return an array");
+          }
+          return raw;
+        },
+      });
+    }
+    if (!plan.ok) {
+      this.notify(playerId, plan.message);
+      return failure(plan.code, plan.message, action);
+    }
+    if (!apply) {
+      this.notify(playerId, plan.message);
+      return Object.freeze({
+        ok: true,
+        action,
+        status: "completed",
+        message: plan.message,
+        palette: plan.palette,
+        workflow: plan,
+      });
+    }
+
+    const request = {
+      gameMode: context.gameMode,
+      dimensionId: context.dimensionId,
+      blockId: plan.blockId,
+      bounds: selection.bounds,
+      selection,
+      blockMap: plan.blockMap,
+      label: `${tool} colour fill`,
+      limits: Object.freeze({ maxBlocks: PHASE_3_COLOR_EDIT_MAX_BLOCKS }),
+    };
+    let rawOutcome: unknown;
+    try {
+      rawOutcome = this.ports.startFill(request);
+    } catch (error) {
+      const message = `${tool} fill could not start: ${errorMessage(error)}`;
+      this.notify(playerId, message);
+      return failure("fill_failed", message, action);
+    }
+    if (!isRecord(rawOutcome) || Reflect.get(rawOutcome, "ok") !== true) {
+      const code =
+        (isRecord(rawOutcome) ? nonEmptyString(Reflect.get(rawOutcome, "code")) : undefined) ??
+        "fill_failed";
+      const message =
+        (isRecord(rawOutcome)
+          ? nonEmptyString(Reflect.get(rawOutcome, "message"))
+          : undefined) ?? `${tool} fill could not start (${code})`;
+      this.notify(playerId, message);
+      return failure(code, message, action);
+    }
+    const transactionId =
+      nonEmptyString(Reflect.get(rawOutcome, "transactionId")) ?? "unknown";
+    const jobId = nonEmptyString(Reflect.get(rawOutcome, "jobId")) ?? "unknown";
+    const message = `Started ${tool} fill ${transactionId} (${jobId}) with ${plan.palette.join(", ")}${plan.warning !== undefined ? ` Warning: ${plan.warning}` : ""}`;
+    this.notify(playerId, message);
+    return Object.freeze({
+      ok: true,
+      action,
+      status: "started",
+      message,
+      palette: plan.palette,
+      workflow: plan,
+      transactionId,
+      jobId,
+      engineResult: rawOutcome,
+    });
   }
 
   private ensureState(

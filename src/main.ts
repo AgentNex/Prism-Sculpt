@@ -17,17 +17,21 @@ import {
   lookupBlockDescriptor,
   placeMemoryStructure,
   raycastForSelection,
+  sampleNeighborBlocks,
   saveMemoryStructure,
   scheduleRuntimeTask,
   sendActionBar,
   setBlockType,
   showActionMenu,
+  showModalForm,
   submitGeneratorJob,
   subscribePrismSculptMenuTrigger,
   type BlockBounds,
   type BlockPosition,
 } from "./adapter/bedrockApi.js";
 import { BlockLibrary } from "./blocks/library.js";
+import { createPaletteColorSource } from "./color/palette.js";
+import { buildShapeLockReport } from "./ui/colorWorkflows.js";
 import {
   TransactionEngine,
   type EngineFailure,
@@ -257,6 +261,14 @@ function createController(
     redo: (request: unknown) =>
       scheduleHistoryAction(engine, "redo", request),
     getDiscoveryStatus: () => library.getDiscoveryStatus(),
+    showModal: (playerId: string, spec: Parameters<typeof showModalForm>[1]) =>
+      showModalForm(playerId, spec),
+    getCatalogue: (filter: Record<string, unknown>) =>
+      library.getCatalogue(filter),
+    getColorCandidates: () => library.getColorCandidates(),
+    sampleNeighbors: (dimensionId: string, position: BlockPosition) =>
+      sampleNeighborBlocks(dimensionId, position),
+    shapeLockReport: (fromId: string) => buildShapeLockReport(library, fromId),
   });
 }
 
@@ -330,6 +342,7 @@ function bootstrapPrismSculptRuntime(): void {
     initializeRuntime();
     const library = new BlockLibrary({
       provider: createBlockDiscoveryProvider(),
+      colorSource: createPaletteColorSource(),
     });
     const engine = createEngine();
     const controller = createController(library, engine);

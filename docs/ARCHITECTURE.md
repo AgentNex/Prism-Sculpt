@@ -1,6 +1,6 @@
 # PrismSculpt Architecture
 
-Status note (updated at Phase 2 completion, 2026-12-27): Phase 1 (scaffold/compiler/tests/CI) and Phase 2 (adapter wrappers/discovery probes, pure runtime block registry foundation, chunk slicer/job queue, bounds/selection, safety, transaction engine/memory-structure undo-redo, raycast selection, minimal stick-triggered touch UI, preview build) are implemented and verified per `.agent-state/TEST_RESULTS.md`. Sections marked **future** (Phase 3+ palette/colour/catalogue/complete UI/builder tools) are not implemented and must not be advertised as available.
+Status note (updated at Phase 3 implementation, 2026-12-28): Phase 1 (scaffold/compiler/tests/CI), Phase 2 (adapter wrappers/discovery probes, runtime block-registry foundation, execution engine, selection/UI foundation), and Phase 3 (verified palette compiler, pure colour intelligence, registry-backed catalogue/colour tools, per-position fills) are implemented and locally verified per `.agent-state/TEST_RESULTS.md`. Checkpoint 2 remains PENDING. Sections marked **future** (Phase 4+ builder tools/brushes/clipboard/complete UI) are not implemented and must not be advertised as available.
 
 ## 1. System overview
 
@@ -34,11 +34,12 @@ config/pack-config.json + src/ + assets/pack_icon.png
 - Defensive handling belongs at this boundary: invalid positions, unavailable dimensions, unloaded/unavailable chunks, invalid block identifiers, and player disconnects. Unknown/unloaded world data must never be silently treated as air.
 - The adapter is the intended narrow compatibility boundary for future Bedrock API migrations; pure modules stay decoupled so a migration is localized.
 - Current adapter surface (Phase 2):
-  - `BOOT_MARKER = "PrismSculpt: initialized phase=2 preview"`; idempotent `initializeRuntime()` logs `[PrismSculpt] <BOOT_MARKER>` once through `system.run` and `writeScriptLog`/runtime-validated console access (D-013).
+  - `BOOT_MARKER = "PrismSculpt: initialized phase=3 preview"`; idempotent `initializeRuntime()` logs `[PrismSculpt] <BOOT_MARKER>` once through `system.run` and `writeScriptLog`/runtime-validated console access (D-013).
   - Verified stable `BlockTypes.getAll()`/`BlockTypes.get()` discovery probe returning plain normalized descriptors/errors (`createBlockDiscoveryProvider()`, `lookupBlockDescriptor()`), including `BlockType.id`-only metadata limitation.
   - Dimension height range and chunk-load checks; block writes (`setBlockType`); memory-structure saves/placement/deletion (`saveMemoryStructure`, `placeMemoryStructure`, `deleteMemoryStructure`) using `StructureSaveMode.Memory` via `world.structureManager`.
   - Bounded scheduling/job wrappers (`scheduleRuntimeTask` via `system.run`, `submitGeneratorJob` via `system.runJob`, `cancelGeneratorJob` via `system.clearJob`, `logRuntimeMessage` via `writeScriptLog`).
-  - Raycast selection (`raycastForSelection` with 8-block distance lock), player context (`getPlayerContext` with creative-mode/dimension data), `ActionFormData` menu display (`showActionMenu`), action-bar messages (`sendActionBar`), and the `minecraft:stick` trigger (`subscribePrismSculptMenuTrigger` over item-use/interact events).
+  - Raycast selection (`raycastForSelection` with 8-block distance lock), player context (`getPlayerContext` with creative-mode/dimension data), `ActionFormData`/`ModalFormData` menu display (`showActionMenu`, `showModalForm`), action-bar messages (`sendActionBar`), and the `minecraft:stick` trigger (`subscribePrismSculptMenuTrigger` over item-use/interact events).
+  - Phase 3 state/sampling wrappers: `readBlockStates` (`BlockPermutation.getAllStates`), `setBlockWithStates` (validated `BlockPermutation.resolve` + `Block.setPermutation`), and `sampleNeighborBlocks` (six cardinal inspections, unknown-safe).
   - Every engine/UI-facing operation still crosses typed wrappers; raw engine objects do not leak into pure modules.
 
 ## 3. Pure modules
@@ -53,13 +54,13 @@ Pure modules contain no Minecraft imports and are unit-tested outside Minecraft 
 - `src/core/safety.ts`: creative-only permission gate (no `isOp` in pinned 2.0.0), canonical block-ID checks, bounds/overflow/volume and snapshot-axis caps (default 4096 blocks / 64 per axis, callers may request smaller caps), height clamp/reject, chunk coverage, cancellation/missing-selection, capability/colour-unverified gating.
 - `src/core/undo.ts`: bounded undo/redo pointer history with deterministic snapshot IDs (`prismsculpt:ps_tx_<n>_before`/`_after`), redo-branch truncation/eviction cleanup, commit-only pointer movement.
 - `src/core/engine.ts`: pure `TransactionEngine` over injected ports with sliced fill generator, memory-structure before/after snapshots, rollback/recovery-partial outcomes, `fill_in_progress` guard on history operations, and bounded history job generator (`previewHistory`/`createHistoryJobGenerator`).
-- `src/ui/{menus,controllers}.ts`: stable seven-action menu model/text, selection controller with injected ports, creative/dimension revalidation after async menu resolution, re-entrancy guard, and message-safe failure handling.
+- `src/ui/{menus,controllers,colorWorkflows}.ts`: stable menu actions/text including catalogue and colour tools, selection controller with injected ports, creative/dimension revalidation after async menu resolution, re-entrancy guard, message-safe failure handling, and pure bounded fill-plan generation for gradient/HSV/dither/AO workflows.
 
-Phase 3 adds pure colour math (sRGB/Oklab/HSV, gradients, dithering, similarity, ambient occlusion under `src/color`) and palette compilation; Phase 4 adds tools/brushes/clipboard.
+Phase 3 adds pure colour math and verified palette bridging under `src/color`; Phase 4 adds tools/brushes/clipboard.
 
 ## 3.1 Runtime block discovery and self-expanding block registry (Phase 2 foundation implemented; consumers in Phases 3-4)
 
-The 2026-12-27 architecture amendment adds a runtime, forward-compatible block library without replacing the verified colour database. **Phase 2 implements the adapter discovery probes, pure `src/blocks/*` foundation, and deferred bounded discovery job; colour records/catalogue/colour UI remain Phase 3+.**
+The 2026-12-27 architecture amendment adds a runtime, forward-compatible block library without replacing the verified colour database. **Phase 3 now implements the verified colour source, registry-backed catalogue/search/filter UI, and colour tools; builder/complete UI consumers remain Phase 4+.**
 
 ### Two separate systems
 
@@ -115,6 +116,15 @@ Phase 2 builds a preview add-on containing:
 
 The generated archives contain exactly these entries: `PrismSculpt_BP/manifest.json`, `PrismSculpt_BP/pack_icon.png`, `PrismSculpt_BP/scripts/main.js`, `PrismSculpt_RP/manifest.json`, `PrismSculpt_RP/pack_icon.png`. Preview artifact at Phase 2 completion: 44780 bytes, SHA-256 `5b49b00c0577d55cbec228174d46a7733f202982e3ad09c76f063be77a4e3e62`; pack version stays `[0, 1, 0]`.
 
+## 4A. Phase 3 shipped surface (current)
+
+- Verified palette (`src/color/palette_db.js`): 221 entries, target 500, shortfall 279 reported; source `MCBlockColors` MIT commit `e8b3f57cdd012ada1344d20efce4c157602ecb83`; deep-frozen entries/metadata; `PaletteEntry` fields `id`, `lab` (Oklab), `hsv`, `v`, `flags`, optional `familyKey`/`stateKeys`. sRGB bytes for the verified colour source are reconstructed from verified HSV (round-trip checked by the compiler), never invented.
+- Pure `src/color/{types,srgb,oklab,hsv,palette,gradient,dithering,similarity,ambientOcclusion,remap,shapeLock}.ts`: scoring with explicit `w_v = 0.05`, deterministic lexical tie-breaks, unique greedy selection with shortage warnings, piecewise 3-stop Oklab gradients, Bayer and seeded Simplex dithering, explainable similarity, unknown-safe AO, HSV remap, and Shape Lock metadata/family/state filtering.
+- Registry-backed UI: searchable/filterable catalogue by identifier with explicit `color_verified`/`color_unverified`/metadata/availability indicators; modal colour tools for gradient, HSV shift, similar blocks, dithered gradient, AO shading and Shape Lock reports; colour workflows return bounded per-position `blockMap` fills dispatched through the shared job queue and undo history.
+- Engine: optional validated `blockMap` overrides per position while the uniform `blockId` remains the fallback; all positions must be in bounds, canonical IDs must be available, and rollback/cancellation/history behavior is unchanged.
+- Adapter: modal forms, block-state reading, exact permutation writes, neighbour sampling; all Minecraft calls remain behind `src/adapter/bedrockApi.ts`.
+- Preview artifact: `dist/PrismSculpt.mcaddon` 71530 bytes SHA-256 `b53ae17afe1148fb168db6c13eea96b62e88bc2b4b787f7b14ae4bd537253c9f` (deterministic across two local builds); pack version remains `[0, 1, 0]`.
+
 ## 5. Job and undo flow (Phase 2 implemented; extended by later phases)
 
 The following design contract is implemented in Phase 2 for fills/history and must remain the path for later features:
@@ -127,16 +137,16 @@ The following design contract is implemented in Phase 2 for fills/history and mu
 - **Invariant:** brushes, builder tools, clipboard, and color features must all route through the shared job queue, safety checks, and undo transaction system; no feature gets a bypass path.
 - **Known 2.0.0 limitation:** no operator-level player API (`isOp`) exists in `@minecraft/server@2.0.0`; permission checks use the documented supported `Player.getGameMode() === GameMode.Creative` gate, re-read after async menu resolution (no op-level check is invented).
 
-## 6. Palette generation path (future - Phase 3, NOT implemented in Phase 2)
+## 6. Palette generation path (implemented in Phase 3)
 
-Phase 2 has no palette configuration and ships no palette data (`Palette: not configured (Phase 3 work)` is the intended build summary line). No production palette values may be invented.
+Phase 3 implements the verified palette path. The actual output is `src/color/palette_db.js` with 221 verified entries (target 500, shortfall 279), generated by `tools/palette/compile_palette.py` from documented `MCBlockColors` source measurements; provenance, license, measurement method, transformation parameters, schema version, deterministic ordering, count and SHA-256 are recorded in `data/palette/SOURCES.md`, `data/palette/palette-report.json`, and the generated metadata. `build_pack.py` validates the report against the generated file before bundling and verifies the palette metadata is embedded in `scripts/main.js`. The runtime block registry remains separate and never mutates this database.
 
-Planned Phase 3 path:
+The original Phase 3 plan (now executed) was:
 
 1. Reproducible, legally obtained vanilla texture sources or a documented curated dataset, with origin/version/date/license/transform parameters recorded in `data/palette/SOURCES.md`.
 2. `tools/palette/texture_metrics.py` derives per-block luminance variance/roughness using documented sampling and alpha handling.
 3. `tools/palette/compile_palette.py` compiles a deterministic immutable `palette_db.js` from that data with schema/version, range, duplicate-ID, count, provenance, measurement-method, rounding, ordering, and hash checks. Palette entries use Oklab `[L,a,b]`, HSV (H degrees `[0,360)`, S/V `[0,1]`), variance `v`, flags bitmask, optional family key/state keys. It compiles only the verified colour database, never a fixed runtime block list and never fabricated entries for blocks absent from verified data.
-4. `build_pack.py` invokes palette compilation and embeds the data in the runtime bundle only when the palette is configured; `palette-config.json` and `data/palette/*` are added in that wave. Runtime block discovery happens in-game; new blocks never require rebuilding this database.
+4. `build_pack.py` validates the palette report/database (schema, count, ordering, provenance, byte size and SHA-256) and bundles the immutable data into `scripts/main.js`; runtime discovery still never requires rebuilding this database.
 5. If verified sources cannot reach a target count, the real verified count and reason are reported; entries are never fabricated.
 
 Runtime color features (gradients in Oklab, HSV/brightness/contrast shifting, Shape Lock, similar-block suggestions, Bayer/Simplex dithering, AO/crevice shading) are planned for Phase 3+ through the adapter and undo/job system; none exist in Phase 2. They consume the Phase 2 registry as the available-block source, accept only `color_verified` candidates satisfying capability flags, and exclude `color_unverified` blocks by default. A versioned colour-data format may be architected for future independently validated data, but no remote update/delivery mechanism is implemented or claimed. See `docs/DATA_SCHEMAS.md` and `docs/TESTING.md`.
