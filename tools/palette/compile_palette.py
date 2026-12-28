@@ -421,6 +421,8 @@ export declare const PALETTE_ENTRIES: readonly GeneratedPaletteEntry[];
 def compile_palette(
     root: str | Path = ".",
     config_path: str | Path | None = None,
+    *,
+    check: bool = False,
 ) -> dict[str, Any]:
     root_path = Path(root)
     cfg_path = Path(config_path) if config_path is not None else root_path / "data" / "palette" / "config.json"
@@ -486,14 +488,6 @@ def compile_palette(
     js_bytes = js_text.encode("utf-8")
     file_sha256 = hashlib.sha256(js_bytes).hexdigest()
 
-    output_path = root_path / config["output"]
-    declaration_path = root_path / config["declaration"]
-    report_path = root_path / config["report"]
-    for path in (output_path, declaration_path, report_path):
-        path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_bytes(js_bytes)
-    declaration_path.write_text(render_declaration(), encoding="utf-8")
-
     report = {
         "schemaVersion": SCHEMA_VERSION,
         "entryCount": entry_count,
@@ -509,7 +503,35 @@ def compile_palette(
         "schemaValidationPassed": True,
         "entries": entries,
     }
-    report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+
+    output_path = root_path / config["output"]
+    declaration_path = root_path / config["declaration"]
+    report_path = root_path / config["report"]
+    declaration_text = render_declaration()
+    report_text = json.dumps(report, indent=2) + "\n"
+    expected_outputs = {
+        output_path: js_bytes,
+        declaration_path: declaration_text.encode("utf-8"),
+        report_path: report_text.encode("utf-8"),
+    }
+    if check:
+        mismatched = [
+            str(path)
+            for path, expected in expected_outputs.items()
+            if not path.exists() or path.read_bytes() != expected
+        ]
+        if mismatched:
+            raise PaletteCompileError(
+                "palette outputs differ from generated data: "
+                + ", ".join(mismatched)
+                + "; run without --check to regenerate"
+            )
+    else:
+        for path in expected_outputs:
+            path.parent.mkdir(parents=True, exist_ok=True)
+        output_path.write_bytes(js_bytes)
+        declaration_path.write_text(declaration_text, encoding="utf-8")
+        report_path.write_text(report_text, encoding="utf-8")
     return report
 
 
@@ -520,21 +542,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--check", action="store_true", help="Fail if outputs differ from current files")
     args = parser.parse_args(argv)
     try:
-        if args.check:
-            root = Path(args.root)
-            cfg_path = Path(args.config) if args.config else root / "data" / "palette" / "config.json"
-            config = _load_json(cfg_path, "palette config")
-            output_path = root / config["output"]
-            report_path = root / config["report"]
-            previous_output = output_path.read_bytes() if output_path.exists() else b""
-            previous_report = report_path.read_bytes() if report_path.exists() else b""
-            report = compile_palette(root, args.config)
-            current_output = output_path.read_bytes()
-            current_report = report_path.read_bytes()
-            if current_output != previous_output or current_report != previous_report:
-                raise PaletteCompileError("palette outputs changed; commit regenerated outputs")
-        else:
-            report = compile_palette(args.root, args.config)
+        report = compile_palette(args.root, args.config, check=args.check)
     except PaletteCompileError as exc:
         print(f"Palette compilation failed: {exc}")
         return 1

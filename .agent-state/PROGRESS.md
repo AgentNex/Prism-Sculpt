@@ -71,9 +71,9 @@ Progress ledger for PrismSculpt (product `PrismSculpt`, `prismsculpt:` namespace
 - [x] **Task 19 - Phase 3 preview build, palette embedding, reports, docs** - **DONE**
   - `build_pack.py` validates palette report/database (schema/count/ordering/provenance/bytes/SHA-256), verifies palette metadata in the bundled script, records palette metadata in `build-metadata.json`, prints palette summary; `BOOT_MARKER` is Phase 3; `docs/PALETTE_METRICS.md` and `docs/REGISTRY_COLOR_SEPARATION.md` created; ARCHITECTURE/DATA_SCHEMAS/TESTING/API_COMPATIBILITY/TOOL_REFERENCE/ANDROID_INSTALL/README updated.
 - [x] **Task 20 - Phase 3 gate, review, docs/state, push/CI/BDS, Checkpoint 2 card, report** - **IN PROGRESS at handoff**
-  - Local gate: typecheck PASS; **181 Node tests pass**; **131 Python tests pass**; deterministic preview twice **71530 bytes SHA-256 `b53ae17afe1148fb168db6c13eea96b62e88bc2b4b787f7b14ae4bd537253c9f`**; palette reconstruction matches all 221 source measurements; `git diff --check` clean.
-  - Fresh whole-branch review and TDD fix pass recorded with the phase report; Minors deferred are listed there.
-  - Phase 3 CI/BDS runs: **NOT YET OBSERVED** at this writing; Checkpoint 2 remains **PENDING** awaiting developer playtest.
+  - Initial gate: typecheck PASS; **181 Node tests pass**; **131 Python tests pass**; deterministic preview twice **71530 bytes SHA-256 `b53ae17afe1148fb168db6c13eea96b62e88bc2b4b787f7b14ae4bd537253c9f`**; palette reconstruction matches all 221 source measurements; `git diff --check` clean.
+  - Fresh whole-branch review (6 Important, 0 Critical) fixed TDD: control-ordinal modal mapping; nested-modal player revalidation; longest-axis gradient distribution; blockMap feature/colour gating via per-ID `blockRecords`; non-mutating palette `--check` including declaration; non-mutating repository palette test. Post-fix gate: **186 Node pass**, **132 Python passed**, two identical preview builds **72086 bytes SHA-256 `6ee02a601252247c6aec2c822f2673bd207945940db1e66973ed894dfa92434f`**.
+  - Phase 3 CI: run `52210782696` PASSED for pre-review `c6033e7` (artifact then `b53ae17a…253c9f`, BDS Phase 3 marker, registry `221 colour verified, 1286 color_unverified`); rerun for review fixes pending. Checkpoint 2 remains **PENDING** awaiting developer playtest.
 
 ## Phase 4 (Wave 4) - NOT STARTED (not authorized)
 

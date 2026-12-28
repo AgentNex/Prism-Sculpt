@@ -14,7 +14,7 @@ Rules:
 | Checkpoint | Milestone | Preview build | Status | Developer report / feedback |
 | --- | --- | --- | --- | --- |
 | 1 | End of Phase 2 - selection and undo foundation | Phase 2 preview `.mcaddon` built (44780 bytes, SHA-256 `5b49b00c0577d55cbec228174d46a7733f202982e3ad09c76f063be77a4e3e62`) | **PENDING** (awaiting developer report) | none |
-| 2 | End of Phase 3 - color workflow | Phase 3 preview `.mcaddon` built (71530 bytes, SHA-256 `b53ae17afe1148fb168db6c13eea96b62e88bc2b4b787f7b14ae4bd537253c9f`) | **PENDING** (awaiting developer report) | none |
+| 2 | End of Phase 3 - color workflow | Phase 3 preview `.mcaddon` built (72086 bytes, SHA-256 `6ee02a601252247c6aec2c822f2673bd207945940db1e66973ed894dfa92434f`) | **PENDING** (awaiting developer report) | none |
 | 3 | End of Phase 4 - builder and brush workflow | not built yet | **NOT REACHED / PENDING** | none |
 | 4 | End of Phase 5 - performance and release-candidate sanity | not built yet | **NOT REACHED / PENDING** | none |
 
@@ -35,7 +35,7 @@ Rules:
 ## Checkpoint 2 - End of Phase 3: color workflow
 
 - **Status:** **PENDING** - Phase 3 implemented and locally verified; awaiting developer's explicit Android playtest report. Never mark PASSED from automated tests or without the developer's report.
-- **Preview build:** `dist/PrismSculpt.mcaddon` preview, 71530 bytes, SHA-256 `b53ae17afe1148fb168db6c13eea96b62e88bc2b4b787f7b14ae4bd537253c9f` (install steps in `docs/ANDROID_INSTALL.md`).
+- **Preview build:** `dist/PrismSculpt.mcaddon` preview, 72086 bytes, SHA-256 `6ee02a601252247c6aec2c822f2673bd207945940db1e66973ed894dfa92434f` (install steps in `docs/ANDROID_INSTALL.md`).
 - **Ask the developer to check (follow the documented procedure in `docs/TESTING.md`):**
   1. Open the registry-backed block catalogue in a compatible disposable test world; search by block identifier and test category/colour-status filters. Confirm entries show `color_verified`/`color_unverified`, metadata verified/unknown, category and availability.
   2. Confirm a dynamically discovered block absent from bundled verified colour data (if exposed by the test world) appears in the catalogue as `color_unverified` and is not offered by colour tools.

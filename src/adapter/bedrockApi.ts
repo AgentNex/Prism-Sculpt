@@ -34,6 +34,7 @@ import {
   type Vector3,
 } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
+import { mapModalFormValues } from "../core/formValues.js";
 
 export const BOOT_MARKER = "PrismSculpt: initialized phase=3 preview";
 
@@ -362,27 +363,29 @@ export async function showModalForm(
   try {
     const form = new ModalFormData();
     form.title(spec.title);
-    const controls: number[] = [];
-    for (let index = 0; index < spec.fields.length; index += 1) {
-      const field = spec.fields[index];
+    const fieldKinds: ("control" | "display")[] = [];
+    for (const field of spec.fields) {
       if (typeof field !== "object" || field === null) {
         return { canceled: true };
       }
       switch (field.kind) {
         case "divider":
           form.divider();
+          fieldKinds.push("display");
           break;
         case "header":
           if (typeof field.text !== "string") {
             return { canceled: true };
           }
           form.header(field.text);
+          fieldKinds.push("display");
           break;
         case "label":
           if (typeof field.text !== "string") {
             return { canceled: true };
           }
           form.label(field.text);
+          fieldKinds.push("display");
           break;
         case "text":
           if (typeof field.label !== "string") {
@@ -395,7 +398,7 @@ export async function showModalForm(
               ? [{ defaultValue: field.defaultValue }]
               : []),
           );
-          controls.push(index);
+          fieldKinds.push("control");
           break;
         case "slider":
           if (
@@ -417,7 +420,7 @@ export async function showModalForm(
                 : {}),
             },
           );
-          controls.push(index);
+          fieldKinds.push("control");
           break;
         case "toggle":
           if (typeof field.label !== "string") {
@@ -429,7 +432,7 @@ export async function showModalForm(
               ? { defaultValue: field.defaultValue }
               : {},
           );
-          controls.push(index);
+          fieldKinds.push("control");
           break;
         case "dropdown":
           if (
@@ -447,7 +450,7 @@ export async function showModalForm(
               ? { defaultValueIndex: field.defaultValueIndex }
               : {},
           );
-          controls.push(index);
+          fieldKinds.push("control");
           break;
         default:
           return { canceled: true };
@@ -463,22 +466,10 @@ export async function showModalForm(
     if (Reflect.get(response, "canceled") === true) {
       return { canceled: true };
     }
-    const rawValues: unknown = Reflect.get(response, "formValues");
-    if (!Array.isArray(rawValues)) {
-      return { canceled: false, values: Object.freeze(controls.map(() => undefined)) };
-    }
-    const values: ModalFormValue[] = controls.map((controlIndex) => {
-      const raw: unknown = rawValues[controlIndex];
-      if (
-        typeof raw === "string" ||
-        typeof raw === "boolean" ||
-        (typeof raw === "number" && Number.isFinite(raw))
-      ) {
-        return raw;
-      }
-      return undefined;
-    });
-    return { canceled: false, values: Object.freeze(values) };
+    const rawValues: unknown = Array.isArray(Reflect.get(response, "formValues"))
+      ? Reflect.get(response, "formValues")
+      : [];
+    return { canceled: false, values: mapModalFormValues(fieldKinds, rawValues) };
   } catch {
     return { canceled: true };
   }

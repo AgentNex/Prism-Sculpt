@@ -1034,3 +1034,52 @@ test("colour tools generate bounded per-position fill plans for gradient, HSV, d
   assert.equal(refused.code, "no_color_candidates");
   assert.match(refused.message, /verified colour candidates/i);
 });
+
+test("colour tools revalidate player context after the nested modal resolves", async () => {
+  const candidates = [candidate("minecraft:a", [0.2, 0, 0], 0.1), candidate("minecraft:b", [0.8, 0, 0], 0.2)];
+  const values = ["Gradient", "minecraft:a", "minecraft:b", 3, 0, 1, 0, 1, 0.35, "linear", true];
+
+  async function pendingHarness() {
+    let resolveModal;
+    let raycasts = 0;
+    const harness = createHarness({
+      raycast() {
+        raycasts += 1;
+        return raycasts === 1
+          ? { ok: true, blockId: "minecraft:a", location: { x: 0, y: 0, z: 0 } }
+          : { ok: true, blockId: "minecraft:b", location: { x: 1, y: 0, z: 0 } };
+      },
+      getColorCandidates: () => candidates,
+      showModal: () =>
+        new Promise((resolve) => {
+          resolveModal = resolve;
+        }),
+    });
+    await harness.controller.handleAction("player-1", "set_pos1");
+    await harness.controller.handleAction("player-1", "set_pos2");
+    const pending = harness.controller.handleAction("player-1", "color_tools");
+    assert.equal(typeof resolveModal, "function");
+    return { harness, pending, resolveModal: (value) => resolveModal(value) };
+  }
+
+  {
+    const { harness, pending, resolveModal } = await pendingHarness();
+    harness.setContext(creativeContext({ dimensionId: NETHER }));
+    resolveModal({ canceled: false, values });
+    const result = await pending;
+    assert.equal(result.ok, false);
+    assert.equal(result.code, "player_context_changed");
+    assert.match(result.message, /dimension changed/i);
+  }
+
+  {
+    const { harness, pending, resolveModal } = await pendingHarness();
+    harness.setContext(creativeContext({ gameMode: "survival", isCreative: false }));
+    resolveModal({ canceled: false, values });
+    const result = await pending;
+    assert.equal(result.ok, false);
+    assert.equal(result.code, "permission_denied");
+    assert.match(result.message, /creative/i);
+    assert.equal(harness.fills.length, 0);
+  }
+});

@@ -660,6 +660,7 @@ export class TransactionEngine {
 
     const rawFeature: unknown = Reflect.get(request, "feature");
     const rawBlockRecord: unknown = Reflect.get(request, "blockRecord");
+    const rawBlockRecords: unknown = Reflect.get(request, "blockRecords");
     if (rawFeature !== undefined) {
       const featureCheck = checkBlockForFeature(rawBlockRecord, rawFeature);
       if (!featureCheck.ok) {
@@ -669,6 +670,31 @@ export class TransactionEngine {
       const recordCheck = checkBlockForFeature(rawBlockRecord);
       if (!recordCheck.ok) {
         return failure(recordCheck.code, recordCheck.message);
+      }
+    }
+    if (
+      blockMapEntries.length > 0 &&
+      (rawFeature !== undefined || rawBlockRecord !== undefined)
+    ) {
+      if (!isRecord(rawBlockRecords)) {
+        return failure(
+          "block_map_feature_unverified",
+          "blockMap fills with feature or blockRecord requirements need a blockRecords map covering every distinct block ID",
+        );
+      }
+      const distinctMapIds = [...new Set(blockMapEntries.map((entry) => entry.blockId))].sort();
+      for (const mapBlockId of distinctMapIds) {
+        if (!Object.prototype.hasOwnProperty.call(rawBlockRecords, mapBlockId)) {
+          return failure(
+            "block_map_feature_unverified",
+            `blockMap block ${mapBlockId} has no registry record in blockRecords`,
+          );
+        }
+        const mapRecord: unknown = Reflect.get(rawBlockRecords, mapBlockId);
+        const mapCheck = checkBlockForFeature(mapRecord, rawFeature);
+        if (!mapCheck.ok) {
+          return failure(mapCheck.code, mapCheck.message);
+        }
       }
     }
 

@@ -123,7 +123,7 @@ The generated archives contain exactly these entries: `PrismSculpt_BP/manifest.j
 - Registry-backed UI: searchable/filterable catalogue by identifier with explicit `color_verified`/`color_unverified`/metadata/availability indicators; modal colour tools for gradient, HSV shift, similar blocks, dithered gradient, AO shading and Shape Lock reports; colour workflows return bounded per-position `blockMap` fills dispatched through the shared job queue and undo history.
 - Engine: optional validated `blockMap` overrides per position while the uniform `blockId` remains the fallback; all positions must be in bounds, canonical IDs must be available, and rollback/cancellation/history behavior is unchanged.
 - Adapter: modal forms, block-state reading, exact permutation writes, neighbour sampling; all Minecraft calls remain behind `src/adapter/bedrockApi.ts`.
-- Preview artifact: `dist/PrismSculpt.mcaddon` 71530 bytes SHA-256 `b53ae17afe1148fb168db6c13eea96b62e88bc2b4b787f7b14ae4bd537253c9f` (deterministic across two local builds); pack version remains `[0, 1, 0]`.
+- Preview artifact: `dist/PrismSculpt.mcaddon` 72086 bytes SHA-256 `6ee02a601252247c6aec2c822f2673bd207945940db1e66973ed894dfa92434f` (deterministic across two local builds); pack version remains `[0, 1, 0]`.
 
 ## 5. Job and undo flow (Phase 2 implemented; extended by later phases)
 

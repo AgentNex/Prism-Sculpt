@@ -1331,3 +1331,53 @@ test("fill blockMap cancellation and per-position failure roll back through the 
   assert.match(failedTick.outcome.message, /Simulated mixed fill failure/);
   assert.equal(failing.calls.setBlock.length, 1);
 });
+
+test("fill blockMap cannot bypass feature or colour-critical gating", () => {
+  const { engine, calls } = createHarness({
+    isBlockAvailable: (id) => id === "minecraft:stone" || id === "minecraft:dirt",
+  });
+  const record = (id, colorStatus) => ({
+    id,
+    available: true,
+    metadataVerified: true,
+    colorStatus,
+    capabilities: {},
+  });
+  const base = {
+    bounds: { min: { x: 0, y: 0, z: 0 }, max: { x: 1, y: 0, z: 0 } },
+    blockMap: { "0,0,0": "minecraft:dirt" },
+    blockRecord: record("minecraft:stone", "color_verified"),
+    feature: { colorCritical: true },
+  };
+
+  const missingRecords = engine.startFill(makeRequest(base));
+  assert.equal(missingRecords.ok, false);
+  assert.equal(missingRecords.code, "block_map_feature_unverified");
+
+  const unverified = engine.startFill(
+    makeRequest({
+      ...base,
+      blockRecords: { "minecraft:dirt": record("minecraft:dirt", "color_unverified") },
+    }),
+  );
+  assert.equal(unverified.ok, false);
+  assert.equal(unverified.code, "color_unverified");
+  assert.match(unverified.message, /minecraft:dirt/);
+
+  const verified = engine.startFill(
+    makeRequest({
+      ...base,
+      blockRecords: { "minecraft:dirt": record("minecraft:dirt", "color_verified") },
+    }),
+  );
+  assert.equal(verified.ok, true, `${verified.code} ${verified.message}`);
+  const { outcome } = driveToOutcome(engine);
+  assert.equal(outcome.ok, true);
+  assert.deepEqual(
+    calls.setBlock.map((call) => [positionKey(call.position), call.blockId]),
+    [
+      ["0,0,0", "minecraft:dirt"],
+      ["1,0,0", "minecraft:stone"],
+    ],
+  );
+});

@@ -4,7 +4,7 @@ This guide covers building PrismSculpt from Termux on Android, locating the `.mc
 
 > **Phase 3 preview notice:** The Phase 3 add-on is a **preview only**. It opens a stick-triggered touch menu with Pos1/Pos2 selection, a quick `minecraft:stone` fill (max 512 blocks), Undo/Redo, Discovery status, a searchable/filterable block catalogue, colour tools (gradient, HSV shift, similar blocks, dithered gradient, AO shading, Shape Lock reports), and Close. Builder tools, brushes and clipboard are still absent. See `docs/TOOL_REFERENCE.md` and `.agent-state/PROGRESS.md`.
 
-Status note: Phase 3 (Wave 3) is implemented and locally verified (181 Node tests, 131 Python tests); the preview artifact `dist/PrismSculpt.mcaddon` (71530 bytes, SHA-256 `b53ae17afe1148fb168db6c13eea96b62e88bc2b4b787f7b14ae4bd537253c9f`) was built deterministically. Phase 3 CI/BDS runs have not yet been observed; Checkpoints 1 and 2 are **PENDING** until the developer plays and reports; see `.agent-state/PLAYTESTS.md`.
+Status note: Phase 3 (Wave 3) is implemented and locally verified (186 Node tests, 132 Python tests); the preview artifact `dist/PrismSculpt.mcaddon` (72086 bytes, SHA-256 `6ee02a601252247c6aec2c822f2673bd207945940db1e66973ed894dfa92434f`) was built deterministically. Phase 3 CI/BDS runs have not yet been observed; Checkpoints 1 and 2 are **PENDING** until the developer plays and reports; see `.agent-state/PLAYTESTS.md`.
 
 ## 1. Build from Termux
 

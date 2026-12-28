@@ -243,7 +243,7 @@ def test_compile_palette_rounding_overrides_determinism_and_version(tmp_path):
 
 
 def test_repository_palette_is_verified_shortfall_reported_and_hashed():
-    report = compile_palette.compile_palette(REPO_ROOT)
+    report = compile_palette.compile_palette(REPO_ROOT, check=True)
     entries = report["entries"]
     assert report["schemaVersion"] == "1"
     assert report["entryCount"] == len(entries) == 221
@@ -286,3 +286,25 @@ def test_repository_palette_is_verified_shortfall_reported_and_hashed():
     assert len(file_bytes) == report["fileBytes"]
     disk_report = json.loads((REPO_ROOT / "data" / "palette" / "palette-report.json").read_text())
     assert disk_report["entriesSha256"] == report["entriesSha256"]
+
+
+def test_check_mode_never_rewrites_outputs_and_detects_declaration_drift(tmp_path):
+    root = write_project(tmp_path / "p")
+    compile_palette.compile_palette(root)
+    output = root / "src/color/palette_db.js"
+    declaration = root / "src/color/palette_db.d.ts"
+    report = root / "data/palette/palette-report.json"
+
+    compile_palette.compile_palette(root, check=True)  # clean check passes
+
+    output.write_text("tampered", encoding="utf-8")
+    with pytest.raises(compile_palette.PaletteCompileError, match="differ"):
+        compile_palette.compile_palette(root, check=True)
+    assert output.read_text(encoding="utf-8") == "tampered"  # never rewritten by --check
+
+    compile_palette.compile_palette(root)
+    declaration.write_text("stale declaration", encoding="utf-8")
+    with pytest.raises(compile_palette.PaletteCompileError, match="differ"):
+        compile_palette.compile_palette(root, check=True)
+    assert declaration.read_text(encoding="utf-8") == "stale declaration"
+    assert report.exists()

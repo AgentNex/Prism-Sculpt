@@ -170,19 +170,25 @@ function findCandidate(
 }
 
 function progress(position: BlockPosition, bounds: BlockBounds): number {
-  const sizeX = bounds.max.x - bounds.min.x;
-  if (sizeX > 0) {
-    return (position.x - bounds.min.x) / sizeX;
+  const sizes: readonly [number, number, number] = [
+    bounds.max.x - bounds.min.x,
+    bounds.max.y - bounds.min.y,
+    bounds.max.z - bounds.min.z,
+  ];
+  let axis = 0;
+  if (sizes[1]! > sizes[axis]!) {
+    axis = 1;
   }
-  const sizeY = bounds.max.y - bounds.min.y;
-  if (sizeY > 0) {
-    return (position.y - bounds.min.y) / sizeY;
+  if (sizes[2]! > sizes[axis]!) {
+    axis = 2;
   }
-  const sizeZ = bounds.max.z - bounds.min.z;
-  if (sizeZ > 0) {
-    return (position.z - bounds.min.z) / sizeZ;
+  const extent = sizes[axis]!;
+  if (extent <= 0) {
+    return 0;
   }
-  return 0;
+  const coordinate =
+    axis === 0 ? position.x - bounds.min.x : axis === 1 ? position.y - bounds.min.y : position.z - bounds.min.z;
+  return coordinate / extent;
 }
 
 function freezePlan(

@@ -850,6 +850,23 @@ export class PrismSculptController {
     if (modal.canceled) {
       return Object.freeze({ ok: true, action, status: "closed" });
     }
+    // The nested modal is a second async boundary: re-read the player so a
+    // game-mode or dimension change while it was open cannot be bypassed.
+    const fresh = this.resolveContext(playerId);
+    if (!fresh.ok) {
+      this.notify(playerId, fresh.result.message);
+      return failure(fresh.result.code, fresh.result.message, action);
+    }
+    if (fresh.context.dimensionId !== context.dimensionId) {
+      const { notice } = this.syncSelection(playerId, fresh.context.dimensionId);
+      if (notice !== undefined) {
+        this.notify(playerId, notice);
+      }
+      const message = `Player dimension changed from ${context.dimensionId} to ${fresh.context.dimensionId} while the colour form was open; selection cleared. Reopen the menu to continue.`;
+      this.notify(playerId, message);
+      return failure("player_context_changed", message, action);
+    }
+    const activeContext = fresh.context;
     const [
       toolValue,
       primaryValue,
@@ -903,6 +920,13 @@ export class PrismSculptController {
       (ditherMode !== "linear" && ditherMode !== "radial" && ditherMode !== "3d")
     ) {
       return failure("invalid_color_tool_input", "Colour tool form values are invalid", action);
+    }
+    if (apply) {
+      const permission = checkCreativePermission(activeContext.gameMode);
+      if (!permission.ok) {
+        this.notify(playerId, permission.message);
+        return failure(permission.code, permission.message, action);
+      }
     }
 
     if (tool === "Similar blocks") {
@@ -961,7 +985,7 @@ export class PrismSculptController {
       });
     }
 
-    const state = this.ensureState(playerId, context.dimensionId, existingState);
+    const state = this.ensureState(playerId, activeContext.dimensionId, existingState);
     const selection = state.getSelection();
     if (!selection.ok) {
       this.notify(playerId, selection.message);
@@ -1013,7 +1037,7 @@ export class PrismSculptController {
         varianceWeight: COLOR_WEIGHT_VARIANCE,
         maxPositions: PHASE_3_COLOR_EDIT_MAX_BLOCKS,
         sampleNeighbors: (position: BlockPosition) => {
-          const raw = sampleNeighbors(context.dimensionId, position);
+          const raw = sampleNeighbors(activeContext.dimensionId, position);
           if (!Array.isArray(raw)) {
             throw new RangeError("Neighbour sampling must return an array");
           }
@@ -1038,8 +1062,8 @@ export class PrismSculptController {
     }
 
     const request = {
-      gameMode: context.gameMode,
-      dimensionId: context.dimensionId,
+      gameMode: activeContext.gameMode,
+      dimensionId: activeContext.dimensionId,
       blockId: plan.blockId,
       bounds: selection.bounds,
       selection,

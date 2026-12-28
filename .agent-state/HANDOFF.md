@@ -24,9 +24,9 @@
 ## Verification evidence (actually observed)
 
 - `npm run typecheck`: PASS.
-- `node --test`: **181 tests, 181 pass, 0 fail**.
-- `python3 -m pytest`: **131 passed**.
-- Two local preview builds: identical **71530 bytes**, SHA-256 `b53ae17afe1148fb168db6c13eea96b62e88bc2b4b787f7b14ae4bd537253c9f`.
+- `node --test`: **186 tests, 186 pass, 0 fail**.
+- `python3 -m pytest`: **132 passed**.
+- Two local preview builds: identical **72086 bytes**, SHA-256 `6ee02a601252247c6aec2c822f2673bd207945940db1e66973ed894dfa92434f`.
 - Palette: 221 entries, target 500, shortfall 279; file SHA-256 `8755595529a9d64571e102b36f30d0a64e5fb4b950a1dd6a09cdb1aa6850f476`; entries SHA-256 `c7f6ff8c67e53f667476c4bf5f523638ffaf03e76c8b9e195f08596aafa81b71`; reconstructed sRGB matches `source_measurements.json` for all 221.
 - Phase 3 CI/BDS: **NOT YET OBSERVED**; never claim a pass without an observed run ID/status in `TEST_RESULTS.md`.
 
