@@ -1,0 +1,2481 @@
+{
+  "schemaVersion": "1",
+  "provenance": {
+    "source": "MCBlockColors",
+    "url": "https://github.com/hhhzzzsss/MCBlockColors",
+    "version": "e8b3f57cdd012ada1344d20efce4c157602ecb83",
+    "extractionDate": "2026-12-28",
+    "license": "MIT",
+    "usageNotes": "MIT-licensed block colour dataset derived from Minecraft default block models/textures. Only compact derived colour and luminance-variance measurements are shipped; texture image files are not shipped. Minecraft is a trademark of Mojang Synergies AB; this project is not affiliated with or endorsed by Mojang or Microsoft.",
+    "measurementMethod": "Arithmetic mean sRGB per channel over pixels with alpha >= 128; variance is the population standard deviation of linearized-sRGB relative luminance (0.2126 R + 0.7152 G + 0.0722 B) over the same pixels, normalized to [0, 1].",
+    "transformationParameters": {
+      "sourceSubset": "block_models parent == minecraft:block/cube_all",
+      "substitutions": {
+        "copper_block": "waxed_copper_block",
+        "exposed_copper": "waxed_exposed_copper",
+        "weathered_copper": "waxed_weathered_copper",
+        "oxidized_copper": "waxed_oxidized_copper",
+        "cut_copper": "waxed_cut_copper",
+        "exposed_cut_copper": "waxed_exposed_cut_copper",
+        "weathered_cut_copper": "waxed_weathered_cut_copper",
+        "oxidized_cut_copper": "waxed_oxidized_cut_copper"
+      },
+      "bedrockAliases": {
+        "bricks": "brick_block",
+        "waxed_copper_block": "waxed_copper",
+        "end_stone_bricks": "end_bricks",
+        "magma_block": "magma",
+        "nether_bricks": "nether_brick",
+        "nether_quartz_ore": "quartz_ore",
+        "note_block": "noteblock",
+        "red_nether_bricks": "red_nether_brick",
+        "rooted_dirt": "dirt_with_roots",
+        "snow_block": "snow",
+        "terracotta": "hardened_clay",
+        "flowering_azalea_leaves": "azalea_leaves_flowered",
+        "frosted_ice_0": "frosted_ice",
+        "frosted_ice_1": "frosted_ice",
+        "frosted_ice_2": "frosted_ice",
+        "frosted_ice_3": "frosted_ice",
+        "spawner": "mob_spawner"
+      },
+      "alphaThreshold": 128,
+      "rounding": "sRGB half away from zero to integer; variance half away from zero to 4 decimals",
+      "flags": "FULL_CUBE only, verified by cube_all model filter; no family/state/other flags invented"
+    }
+  },
+  "records": [
+    {
+      "id": "minecraft:acacia_planks",
+      "srgb": [
+        168,
+        90,
+        50
+      ],
+      "variance": 0.0415,
+      "flags": 1,
+      "texture": "acacia_planks"
+    },
+    {
+      "id": "minecraft:amethyst_block",
+      "srgb": [
+        134,
+        98,
+        191
+      ],
+      "variance": 0.1259,
+      "flags": 1,
+      "texture": "amethyst_block"
+    },
+    {
+      "id": "minecraft:andesite",
+      "srgb": [
+        136,
+        136,
+        137
+      ],
+      "variance": 0.0643,
+      "flags": 1,
+      "texture": "andesite"
+    },
+    {
+      "id": "minecraft:azalea_leaves",
+      "srgb": [
+        90,
+        115,
+        44
+      ],
+      "variance": 0.0657,
+      "flags": 1,
+      "texture": "azalea_leaves"
+    },
+    {
+      "id": "minecraft:azalea_leaves_flowered",
+      "srgb": [
+        100,
+        111,
+        61
+      ],
+      "variance": 0.0709,
+      "flags": 1,
+      "texture": "flowering_azalea_leaves"
+    },
+    {
+      "id": "minecraft:bedrock",
+      "srgb": [
+        85,
+        85,
+        85
+      ],
+      "variance": 0.1017,
+      "flags": 1,
+      "texture": "bedrock"
+    },
+    {
+      "id": "minecraft:birch_planks",
+      "srgb": [
+        192,
+        175,
+        121
+      ],
+      "variance": 0.1091,
+      "flags": 1,
+      "texture": "birch_planks"
+    },
+    {
+      "id": "minecraft:black_concrete",
+      "srgb": [
+        8,
+        10,
+        15
+      ],
+      "variance": 0.0003,
+      "flags": 1,
+      "texture": "black_concrete"
+    },
+    {
+      "id": "minecraft:black_concrete_powder",
+      "srgb": [
+        25,
+        27,
+        32
+      ],
+      "variance": 0.0063,
+      "flags": 1,
+      "texture": "black_concrete_powder"
+    },
+    {
+      "id": "minecraft:black_stained_glass",
+      "srgb": [
+        25,
+        25,
+        25
+      ],
+      "variance": 0.0,
+      "flags": 1,
+      "texture": "black_stained_glass"
+    },
+    {
+      "id": "minecraft:black_terracotta",
+      "srgb": [
+        37,
+        23,
+        16
+      ],
+      "variance": 0.0006,
+      "flags": 1,
+      "texture": "black_terracotta"
+    },
+    {
+      "id": "minecraft:black_wool",
+      "srgb": [
+        21,
+        21,
+        26
+      ],
+      "variance": 0.0043,
+      "flags": 1,
+      "texture": "black_wool"
+    },
+    {
+      "id": "minecraft:blue_concrete",
+      "srgb": [
+        45,
+        47,
+        143
+      ],
+      "variance": 0.0008,
+      "flags": 1,
+      "texture": "blue_concrete"
+    },
+    {
+      "id": "minecraft:blue_concrete_powder",
+      "srgb": [
+        70,
+        73,
+        167
+      ],
+      "variance": 0.0138,
+      "flags": 1,
+      "texture": "blue_concrete_powder"
+    },
+    {
+      "id": "minecraft:blue_ice",
+      "srgb": [
+        116,
+        168,
+        253
+      ],
+      "variance": 0.0491,
+      "flags": 1,
+      "texture": "blue_ice"
+    },
+    {
+      "id": "minecraft:blue_stained_glass",
+      "srgb": [
+        51,
+        76,
+        178
+      ],
+      "variance": 0.0,
+      "flags": 1,
+      "texture": "blue_stained_glass"
+    },
+    {
+      "id": "minecraft:blue_terracotta",
+      "srgb": [
+        74,
+        60,
+        91
+      ],
+      "variance": 0.0023,
+      "flags": 1,
+      "texture": "blue_terracotta"
+    },
+    {
+      "id": "minecraft:blue_wool",
+      "srgb": [
+        53,
+        57,
+        157
+      ],
+      "variance": 0.0133,
+      "flags": 1,
+      "texture": "blue_wool"
+    },
+    {
+      "id": "minecraft:brain_coral_block",
+      "srgb": [
+        207,
+        91,
+        159
+      ],
+      "variance": 0.0811,
+      "flags": 1,
+      "texture": "brain_coral_block"
+    },
+    {
+      "id": "minecraft:brick_block",
+      "srgb": [
+        151,
+        98,
+        83
+      ],
+      "variance": 0.0674,
+      "flags": 1,
+      "texture": "bricks"
+    },
+    {
+      "id": "minecraft:brown_concrete",
+      "srgb": [
+        96,
+        60,
+        32
+      ],
+      "variance": 0.0009,
+      "flags": 1,
+      "texture": "brown_concrete"
+    },
+    {
+      "id": "minecraft:brown_concrete_powder",
+      "srgb": [
+        126,
+        85,
+        54
+      ],
+      "variance": 0.0197,
+      "flags": 1,
+      "texture": "brown_concrete_powder"
+    },
+    {
+      "id": "minecraft:brown_mushroom_block",
+      "srgb": [
+        149,
+        112,
+        81
+      ],
+      "variance": 0.0108,
+      "flags": 1,
+      "texture": "brown_mushroom_block"
+    },
+    {
+      "id": "minecraft:brown_stained_glass",
+      "srgb": [
+        102,
+        76,
+        51
+      ],
+      "variance": 0.0,
+      "flags": 1,
+      "texture": "brown_stained_glass"
+    },
+    {
+      "id": "minecraft:brown_terracotta",
+      "srgb": [
+        77,
+        51,
+        36
+      ],
+      "variance": 0.0019,
+      "flags": 1,
+      "texture": "brown_terracotta"
+    },
+    {
+      "id": "minecraft:brown_wool",
+      "srgb": [
+        114,
+        72,
+        41
+      ],
+      "variance": 0.0169,
+      "flags": 1,
+      "texture": "brown_wool"
+    },
+    {
+      "id": "minecraft:bubble_coral_block",
+      "srgb": [
+        165,
+        26,
+        162
+      ],
+      "variance": 0.0416,
+      "flags": 1,
+      "texture": "bubble_coral_block"
+    },
+    {
+      "id": "minecraft:budding_amethyst",
+      "srgb": [
+        132,
+        96,
+        187
+      ],
+      "variance": 0.1545,
+      "flags": 1,
+      "texture": "budding_amethyst"
+    },
+    {
+      "id": "minecraft:calcite",
+      "srgb": [
+        223,
+        224,
+        221
+      ],
+      "variance": 0.1412,
+      "flags": 1,
+      "texture": "calcite"
+    },
+    {
+      "id": "minecraft:chiseled_deepslate",
+      "srgb": [
+        54,
+        54,
+        55
+      ],
+      "variance": 0.0224,
+      "flags": 1,
+      "texture": "chiseled_deepslate"
+    },
+    {
+      "id": "minecraft:chiseled_nether_bricks",
+      "srgb": [
+        47,
+        24,
+        28
+      ],
+      "variance": 0.0074,
+      "flags": 1,
+      "texture": "chiseled_nether_bricks"
+    },
+    {
+      "id": "minecraft:chiseled_polished_blackstone",
+      "srgb": [
+        54,
+        49,
+        57
+      ],
+      "variance": 0.0237,
+      "flags": 1,
+      "texture": "chiseled_polished_blackstone"
+    },
+    {
+      "id": "minecraft:chiseled_stone_bricks",
+      "srgb": [
+        120,
+        119,
+        120
+      ],
+      "variance": 0.0757,
+      "flags": 1,
+      "texture": "chiseled_stone_bricks"
+    },
+    {
+      "id": "minecraft:clay",
+      "srgb": [
+        161,
+        166,
+        179
+      ],
+      "variance": 0.0347,
+      "flags": 1,
+      "texture": "clay"
+    },
+    {
+      "id": "minecraft:coal_block",
+      "srgb": [
+        16,
+        16,
+        16
+      ],
+      "variance": 0.0039,
+      "flags": 1,
+      "texture": "coal_block"
+    },
+    {
+      "id": "minecraft:coal_ore",
+      "srgb": [
+        106,
+        106,
+        105
+      ],
+      "variance": 0.0739,
+      "flags": 1,
+      "texture": "coal_ore"
+    },
+    {
+      "id": "minecraft:coarse_dirt",
+      "srgb": [
+        119,
+        86,
+        59
+      ],
+      "variance": 0.0681,
+      "flags": 1,
+      "texture": "coarse_dirt"
+    },
+    {
+      "id": "minecraft:cobbled_deepslate",
+      "srgb": [
+        77,
+        77,
+        81
+      ],
+      "variance": 0.0473,
+      "flags": 1,
+      "texture": "cobbled_deepslate"
+    },
+    {
+      "id": "minecraft:cobblestone",
+      "srgb": [
+        128,
+        127,
+        128
+      ],
+      "variance": 0.1146,
+      "flags": 1,
+      "texture": "cobblestone"
+    },
+    {
+      "id": "minecraft:copper_ore",
+      "srgb": [
+        125,
+        126,
+        120
+      ],
+      "variance": 0.0664,
+      "flags": 1,
+      "texture": "copper_ore"
+    },
+    {
+      "id": "minecraft:cracked_deepslate_bricks",
+      "srgb": [
+        65,
+        65,
+        65
+      ],
+      "variance": 0.0402,
+      "flags": 1,
+      "texture": "cracked_deepslate_bricks"
+    },
+    {
+      "id": "minecraft:cracked_deepslate_tiles",
+      "srgb": [
+        53,
+        53,
+        53
+      ],
+      "variance": 0.0212,
+      "flags": 1,
+      "texture": "cracked_deepslate_tiles"
+    },
+    {
+      "id": "minecraft:cracked_nether_bricks",
+      "srgb": [
+        40,
+        20,
+        24
+      ],
+      "variance": 0.006,
+      "flags": 1,
+      "texture": "cracked_nether_bricks"
+    },
+    {
+      "id": "minecraft:cracked_polished_blackstone_bricks",
+      "srgb": [
+        44,
+        38,
+        44
+      ],
+      "variance": 0.0196,
+      "flags": 1,
+      "texture": "cracked_polished_blackstone_bricks"
+    },
+    {
+      "id": "minecraft:cracked_stone_bricks",
+      "srgb": [
+        118,
+        118,
+        118
+      ],
+      "variance": 0.0627,
+      "flags": 1,
+      "texture": "cracked_stone_bricks"
+    },
+    {
+      "id": "minecraft:crimson_planks",
+      "srgb": [
+        101,
+        49,
+        71
+      ],
+      "variance": 0.0245,
+      "flags": 1,
+      "texture": "crimson_planks"
+    },
+    {
+      "id": "minecraft:crying_obsidian",
+      "srgb": [
+        33,
+        10,
+        60
+      ],
+      "variance": 0.0245,
+      "flags": 1,
+      "texture": "crying_obsidian"
+    },
+    {
+      "id": "minecraft:cyan_concrete",
+      "srgb": [
+        21,
+        119,
+        136
+      ],
+      "variance": 0.0019,
+      "flags": 1,
+      "texture": "cyan_concrete"
+    },
+    {
+      "id": "minecraft:cyan_concrete_powder",
+      "srgb": [
+        37,
+        148,
+        157
+      ],
+      "variance": 0.0423,
+      "flags": 1,
+      "texture": "cyan_concrete_powder"
+    },
+    {
+      "id": "minecraft:cyan_stained_glass",
+      "srgb": [
+        76,
+        127,
+        153
+      ],
+      "variance": 0.0,
+      "flags": 1,
+      "texture": "cyan_stained_glass"
+    },
+    {
+      "id": "minecraft:cyan_terracotta",
+      "srgb": [
+        87,
+        91,
+        91
+      ],
+      "variance": 0.0046,
+      "flags": 1,
+      "texture": "cyan_terracotta"
+    },
+    {
+      "id": "minecraft:cyan_wool",
+      "srgb": [
+        21,
+        138,
+        145
+      ],
+      "variance": 0.0325,
+      "flags": 1,
+      "texture": "cyan_wool"
+    },
+    {
+      "id": "minecraft:dark_oak_planks",
+      "srgb": [
+        67,
+        43,
+        20
+      ],
+      "variance": 0.0114,
+      "flags": 1,
+      "texture": "dark_oak_planks"
+    },
+    {
+      "id": "minecraft:dark_prismarine",
+      "srgb": [
+        52,
+        92,
+        76
+      ],
+      "variance": 0.0472,
+      "flags": 1,
+      "texture": "dark_prismarine"
+    },
+    {
+      "id": "minecraft:dead_brain_coral_block",
+      "srgb": [
+        124,
+        118,
+        114
+      ],
+      "variance": 0.0757,
+      "flags": 1,
+      "texture": "dead_brain_coral_block"
+    },
+    {
+      "id": "minecraft:dead_bubble_coral_block",
+      "srgb": [
+        132,
+        124,
+        119
+      ],
+      "variance": 0.0696,
+      "flags": 1,
+      "texture": "dead_bubble_coral_block"
+    },
+    {
+      "id": "minecraft:dead_fire_coral_block",
+      "srgb": [
+        132,
+        124,
+        120
+      ],
+      "variance": 0.0695,
+      "flags": 1,
+      "texture": "dead_fire_coral_block"
+    },
+    {
+      "id": "minecraft:dead_horn_coral_block",
+      "srgb": [
+        134,
+        126,
+        122
+      ],
+      "variance": 0.0872,
+      "flags": 1,
+      "texture": "dead_horn_coral_block"
+    },
+    {
+      "id": "minecraft:dead_tube_coral_block",
+      "srgb": [
+        130,
+        123,
+        120
+      ],
+      "variance": 0.0764,
+      "flags": 1,
+      "texture": "dead_tube_coral_block"
+    },
+    {
+      "id": "minecraft:deepslate_bricks",
+      "srgb": [
+        71,
+        71,
+        71
+      ],
+      "variance": 0.0413,
+      "flags": 1,
+      "texture": "deepslate_bricks"
+    },
+    {
+      "id": "minecraft:deepslate_coal_ore",
+      "srgb": [
+        74,
+        74,
+        76
+      ],
+      "variance": 0.0565,
+      "flags": 1,
+      "texture": "deepslate_coal_ore"
+    },
+    {
+      "id": "minecraft:deepslate_copper_ore",
+      "srgb": [
+        92,
+        93,
+        89
+      ],
+      "variance": 0.0771,
+      "flags": 1,
+      "texture": "deepslate_copper_ore"
+    },
+    {
+      "id": "minecraft:deepslate_diamond_ore",
+      "srgb": [
+        83,
+        106,
+        107
+      ],
+      "variance": 0.1816,
+      "flags": 1,
+      "texture": "deepslate_diamond_ore"
+    },
+    {
+      "id": "minecraft:deepslate_emerald_ore",
+      "srgb": [
+        78,
+        104,
+        88
+      ],
+      "variance": 0.1865,
+      "flags": 1,
+      "texture": "deepslate_emerald_ore"
+    },
+    {
+      "id": "minecraft:deepslate_gold_ore",
+      "srgb": [
+        115,
+        103,
+        78
+      ],
+      "variance": 0.1912,
+      "flags": 1,
+      "texture": "deepslate_gold_ore"
+    },
+    {
+      "id": "minecraft:deepslate_iron_ore",
+      "srgb": [
+        107,
+        100,
+        95
+      ],
+      "variance": 0.1144,
+      "flags": 1,
+      "texture": "deepslate_iron_ore"
+    },
+    {
+      "id": "minecraft:deepslate_lapis_ore",
+      "srgb": [
+        80,
+        91,
+        115
+      ],
+      "variance": 0.0619,
+      "flags": 1,
+      "texture": "deepslate_lapis_ore"
+    },
+    {
+      "id": "minecraft:deepslate_redstone_ore",
+      "srgb": [
+        105,
+        73,
+        75
+      ],
+      "variance": 0.0665,
+      "flags": 1,
+      "texture": "deepslate_redstone_ore"
+    },
+    {
+      "id": "minecraft:deepslate_tiles",
+      "srgb": [
+        55,
+        55,
+        55
+      ],
+      "variance": 0.0218,
+      "flags": 1,
+      "texture": "deepslate_tiles"
+    },
+    {
+      "id": "minecraft:diamond_block",
+      "srgb": [
+        98,
+        237,
+        228
+      ],
+      "variance": 0.1387,
+      "flags": 1,
+      "texture": "diamond_block"
+    },
+    {
+      "id": "minecraft:diamond_ore",
+      "srgb": [
+        121,
+        141,
+        141
+      ],
+      "variance": 0.1527,
+      "flags": 1,
+      "texture": "diamond_ore"
+    },
+    {
+      "id": "minecraft:diorite",
+      "srgb": [
+        189,
+        188,
+        189
+      ],
+      "variance": 0.2071,
+      "flags": 1,
+      "texture": "diorite"
+    },
+    {
+      "id": "minecraft:dirt",
+      "srgb": [
+        134,
+        96,
+        67
+      ],
+      "variance": 0.0688,
+      "flags": 1,
+      "texture": "dirt"
+    },
+    {
+      "id": "minecraft:dirt_with_roots",
+      "srgb": [
+        144,
+        104,
+        77
+      ],
+      "variance": 0.0839,
+      "flags": 1,
+      "texture": "rooted_dirt"
+    },
+    {
+      "id": "minecraft:dripstone_block",
+      "srgb": [
+        134,
+        108,
+        93
+      ],
+      "variance": 0.0631,
+      "flags": 1,
+      "texture": "dripstone_block"
+    },
+    {
+      "id": "minecraft:emerald_block",
+      "srgb": [
+        42,
+        203,
+        88
+      ],
+      "variance": 0.1633,
+      "flags": 1,
+      "texture": "emerald_block"
+    },
+    {
+      "id": "minecraft:emerald_ore",
+      "srgb": [
+        108,
+        136,
+        116
+      ],
+      "variance": 0.1584,
+      "flags": 1,
+      "texture": "emerald_ore"
+    },
+    {
+      "id": "minecraft:end_bricks",
+      "srgb": [
+        218,
+        224,
+        162
+      ],
+      "variance": 0.1626,
+      "flags": 1,
+      "texture": "end_stone_bricks"
+    },
+    {
+      "id": "minecraft:end_stone",
+      "srgb": [
+        220,
+        223,
+        158
+      ],
+      "variance": 0.1283,
+      "flags": 1,
+      "texture": "end_stone"
+    },
+    {
+      "id": "minecraft:fire_coral_block",
+      "srgb": [
+        164,
+        35,
+        47
+      ],
+      "variance": 0.04,
+      "flags": 1,
+      "texture": "fire_coral_block"
+    },
+    {
+      "id": "minecraft:frosted_ice",
+      "srgb": [
+        140,
+        181,
+        253
+      ],
+      "variance": 0.0661,
+      "flags": 1,
+      "texture": "frosted_ice_0"
+    },
+    {
+      "id": "minecraft:gilded_blackstone",
+      "srgb": [
+        56,
+        43,
+        38
+      ],
+      "variance": 0.1021,
+      "flags": 1,
+      "texture": "gilded_blackstone"
+    },
+    {
+      "id": "minecraft:glass",
+      "srgb": [
+        176,
+        214,
+        219
+      ],
+      "variance": 0.1472,
+      "flags": 1,
+      "texture": "glass"
+    },
+    {
+      "id": "minecraft:glowstone",
+      "srgb": [
+        172,
+        131,
+        84
+      ],
+      "variance": 0.3123,
+      "flags": 1,
+      "texture": "glowstone"
+    },
+    {
+      "id": "minecraft:gold_block",
+      "srgb": [
+        246,
+        208,
+        62
+      ],
+      "variance": 0.1526,
+      "flags": 1,
+      "texture": "gold_block"
+    },
+    {
+      "id": "minecraft:gold_ore",
+      "srgb": [
+        145,
+        134,
+        107
+      ],
+      "variance": 0.1652,
+      "flags": 1,
+      "texture": "gold_ore"
+    },
+    {
+      "id": "minecraft:granite",
+      "srgb": [
+        149,
+        103,
+        86
+      ],
+      "variance": 0.0704,
+      "flags": 1,
+      "texture": "granite"
+    },
+    {
+      "id": "minecraft:gravel",
+      "srgb": [
+        132,
+        127,
+        127
+      ],
+      "variance": 0.0638,
+      "flags": 1,
+      "texture": "gravel"
+    },
+    {
+      "id": "minecraft:gray_concrete",
+      "srgb": [
+        55,
+        58,
+        62
+      ],
+      "variance": 0.0007,
+      "flags": 1,
+      "texture": "gray_concrete"
+    },
+    {
+      "id": "minecraft:gray_concrete_powder",
+      "srgb": [
+        77,
+        81,
+        85
+      ],
+      "variance": 0.0126,
+      "flags": 1,
+      "texture": "gray_concrete_powder"
+    },
+    {
+      "id": "minecraft:gray_stained_glass",
+      "srgb": [
+        76,
+        76,
+        76
+      ],
+      "variance": 0.0,
+      "flags": 1,
+      "texture": "gray_stained_glass"
+    },
+    {
+      "id": "minecraft:gray_terracotta",
+      "srgb": [
+        58,
+        42,
+        36
+      ],
+      "variance": 0.0011,
+      "flags": 1,
+      "texture": "gray_terracotta"
+    },
+    {
+      "id": "minecraft:gray_wool",
+      "srgb": [
+        63,
+        68,
+        72
+      ],
+      "variance": 0.0104,
+      "flags": 1,
+      "texture": "gray_wool"
+    },
+    {
+      "id": "minecraft:green_concrete",
+      "srgb": [
+        73,
+        91,
+        36
+      ],
+      "variance": 0.0014,
+      "flags": 1,
+      "texture": "green_concrete"
+    },
+    {
+      "id": "minecraft:green_concrete_powder",
+      "srgb": [
+        97,
+        119,
+        45
+      ],
+      "variance": 0.0245,
+      "flags": 1,
+      "texture": "green_concrete_powder"
+    },
+    {
+      "id": "minecraft:green_stained_glass",
+      "srgb": [
+        102,
+        127,
+        51
+      ],
+      "variance": 0.0,
+      "flags": 1,
+      "texture": "green_stained_glass"
+    },
+    {
+      "id": "minecraft:green_terracotta",
+      "srgb": [
+        76,
+        83,
+        42
+      ],
+      "variance": 0.0028,
+      "flags": 1,
+      "texture": "green_terracotta"
+    },
+    {
+      "id": "minecraft:green_wool",
+      "srgb": [
+        85,
+        110,
+        28
+      ],
+      "variance": 0.0287,
+      "flags": 1,
+      "texture": "green_wool"
+    },
+    {
+      "id": "minecraft:hardened_clay",
+      "srgb": [
+        152,
+        94,
+        68
+      ],
+      "variance": 0.0047,
+      "flags": 1,
+      "texture": "terracotta"
+    },
+    {
+      "id": "minecraft:honeycomb_block",
+      "srgb": [
+        229,
+        148,
+        30
+      ],
+      "variance": 0.1751,
+      "flags": 1,
+      "texture": "honeycomb_block"
+    },
+    {
+      "id": "minecraft:horn_coral_block",
+      "srgb": [
+        216,
+        200,
+        66
+      ],
+      "variance": 0.1499,
+      "flags": 1,
+      "texture": "horn_coral_block"
+    },
+    {
+      "id": "minecraft:ice",
+      "srgb": [
+        146,
+        184,
+        254
+      ],
+      "variance": 0.0486,
+      "flags": 1,
+      "texture": "ice"
+    },
+    {
+      "id": "minecraft:iron_block",
+      "srgb": [
+        220,
+        220,
+        220
+      ],
+      "variance": 0.1251,
+      "flags": 1,
+      "texture": "iron_block"
+    },
+    {
+      "id": "minecraft:iron_ore",
+      "srgb": [
+        136,
+        129,
+        123
+      ],
+      "variance": 0.0827,
+      "flags": 1,
+      "texture": "iron_ore"
+    },
+    {
+      "id": "minecraft:jungle_planks",
+      "srgb": [
+        160,
+        115,
+        81
+      ],
+      "variance": 0.0775,
+      "flags": 1,
+      "texture": "jungle_planks"
+    },
+    {
+      "id": "minecraft:lapis_block",
+      "srgb": [
+        31,
+        67,
+        140
+      ],
+      "variance": 0.018,
+      "flags": 1,
+      "texture": "lapis_block"
+    },
+    {
+      "id": "minecraft:lapis_ore",
+      "srgb": [
+        107,
+        118,
+        141
+      ],
+      "variance": 0.0816,
+      "flags": 1,
+      "texture": "lapis_ore"
+    },
+    {
+      "id": "minecraft:light_blue_concrete",
+      "srgb": [
+        36,
+        137,
+        199
+      ],
+      "variance": 0.0032,
+      "flags": 1,
+      "texture": "light_blue_concrete"
+    },
+    {
+      "id": "minecraft:light_blue_concrete_powder",
+      "srgb": [
+        74,
+        181,
+        213
+      ],
+      "variance": 0.0609,
+      "flags": 1,
+      "texture": "light_blue_concrete_powder"
+    },
+    {
+      "id": "minecraft:light_blue_stained_glass",
+      "srgb": [
+        102,
+        153,
+        216
+      ],
+      "variance": 0.0,
+      "flags": 1,
+      "texture": "light_blue_stained_glass"
+    },
+    {
+      "id": "minecraft:light_blue_terracotta",
+      "srgb": [
+        113,
+        109,
+        138
+      ],
+      "variance": 0.0043,
+      "flags": 1,
+      "texture": "light_blue_terracotta"
+    },
+    {
+      "id": "minecraft:light_blue_wool",
+      "srgb": [
+        58,
+        175,
+        217
+      ],
+      "variance": 0.0748,
+      "flags": 1,
+      "texture": "light_blue_wool"
+    },
+    {
+      "id": "minecraft:light_gray_concrete",
+      "srgb": [
+        125,
+        125,
+        115
+      ],
+      "variance": 0.0026,
+      "flags": 1,
+      "texture": "light_gray_concrete"
+    },
+    {
+      "id": "minecraft:light_gray_concrete_powder",
+      "srgb": [
+        155,
+        155,
+        148
+      ],
+      "variance": 0.0458,
+      "flags": 1,
+      "texture": "light_gray_concrete_powder"
+    },
+    {
+      "id": "minecraft:light_gray_stained_glass",
+      "srgb": [
+        153,
+        153,
+        153
+      ],
+      "variance": 0.0,
+      "flags": 1,
+      "texture": "light_gray_stained_glass"
+    },
+    {
+      "id": "minecraft:light_gray_terracotta",
+      "srgb": [
+        135,
+        107,
+        98
+      ],
+      "variance": 0.0049,
+      "flags": 1,
+      "texture": "light_gray_terracotta"
+    },
+    {
+      "id": "minecraft:light_gray_wool",
+      "srgb": [
+        142,
+        142,
+        135
+      ],
+      "variance": 0.04,
+      "flags": 1,
+      "texture": "light_gray_wool"
+    },
+    {
+      "id": "minecraft:lime_concrete",
+      "srgb": [
+        94,
+        169,
+        25
+      ],
+      "variance": 0.0045,
+      "flags": 1,
+      "texture": "lime_concrete"
+    },
+    {
+      "id": "minecraft:lime_concrete_powder",
+      "srgb": [
+        125,
+        189,
+        42
+      ],
+      "variance": 0.0431,
+      "flags": 1,
+      "texture": "lime_concrete_powder"
+    },
+    {
+      "id": "minecraft:lime_stained_glass",
+      "srgb": [
+        127,
+        204,
+        25
+      ],
+      "variance": 0.0,
+      "flags": 1,
+      "texture": "lime_stained_glass"
+    },
+    {
+      "id": "minecraft:lime_terracotta",
+      "srgb": [
+        104,
+        118,
+        53
+      ],
+      "variance": 0.0064,
+      "flags": 1,
+      "texture": "lime_terracotta"
+    },
+    {
+      "id": "minecraft:lime_wool",
+      "srgb": [
+        112,
+        185,
+        26
+      ],
+      "variance": 0.0484,
+      "flags": 1,
+      "texture": "lime_wool"
+    },
+    {
+      "id": "minecraft:magenta_concrete",
+      "srgb": [
+        169,
+        48,
+        159
+      ],
+      "variance": 0.0021,
+      "flags": 1,
+      "texture": "magenta_concrete"
+    },
+    {
+      "id": "minecraft:magenta_concrete_powder",
+      "srgb": [
+        193,
+        84,
+        185
+      ],
+      "variance": 0.0348,
+      "flags": 1,
+      "texture": "magenta_concrete_powder"
+    },
+    {
+      "id": "minecraft:magenta_stained_glass",
+      "srgb": [
+        178,
+        76,
+        216
+      ],
+      "variance": 0.0,
+      "flags": 1,
+      "texture": "magenta_stained_glass"
+    },
+    {
+      "id": "minecraft:magenta_terracotta",
+      "srgb": [
+        150,
+        88,
+        109
+      ],
+      "variance": 0.0063,
+      "flags": 1,
+      "texture": "magenta_terracotta"
+    },
+    {
+      "id": "minecraft:magenta_wool",
+      "srgb": [
+        190,
+        69,
+        180
+      ],
+      "variance": 0.0387,
+      "flags": 1,
+      "texture": "magenta_wool"
+    },
+    {
+      "id": "minecraft:magma",
+      "srgb": [
+        143,
+        63,
+        32
+      ],
+      "variance": 0.1366,
+      "flags": 1,
+      "texture": "magma"
+    },
+    {
+      "id": "minecraft:mob_spawner",
+      "srgb": [
+        36,
+        46,
+        63
+      ],
+      "variance": 0.029,
+      "flags": 1,
+      "texture": "spawner"
+    },
+    {
+      "id": "minecraft:moss_block",
+      "srgb": [
+        89,
+        110,
+        45
+      ],
+      "variance": 0.0459,
+      "flags": 1,
+      "texture": "moss_block"
+    },
+    {
+      "id": "minecraft:mossy_cobblestone",
+      "srgb": [
+        110,
+        119,
+        95
+      ],
+      "variance": 0.0815,
+      "flags": 1,
+      "texture": "mossy_cobblestone"
+    },
+    {
+      "id": "minecraft:mossy_stone_bricks",
+      "srgb": [
+        115,
+        121,
+        105
+      ],
+      "variance": 0.0583,
+      "flags": 1,
+      "texture": "mossy_stone_bricks"
+    },
+    {
+      "id": "minecraft:mushroom_stem",
+      "srgb": [
+        203,
+        197,
+        186
+      ],
+      "variance": 0.0391,
+      "flags": 1,
+      "texture": "mushroom_stem"
+    },
+    {
+      "id": "minecraft:nether_brick",
+      "srgb": [
+        44,
+        22,
+        26
+      ],
+      "variance": 0.0061,
+      "flags": 1,
+      "texture": "nether_bricks"
+    },
+    {
+      "id": "minecraft:nether_gold_ore",
+      "srgb": [
+        115,
+        55,
+        42
+      ],
+      "variance": 0.1854,
+      "flags": 1,
+      "texture": "nether_gold_ore"
+    },
+    {
+      "id": "minecraft:nether_wart_block",
+      "srgb": [
+        115,
+        3,
+        2
+      ],
+      "variance": 0.0159,
+      "flags": 1,
+      "texture": "nether_wart_block"
+    },
+    {
+      "id": "minecraft:netherite_block",
+      "srgb": [
+        67,
+        61,
+        64
+      ],
+      "variance": 0.0225,
+      "flags": 1,
+      "texture": "netherite_block"
+    },
+    {
+      "id": "minecraft:netherrack",
+      "srgb": [
+        98,
+        38,
+        38
+      ],
+      "variance": 0.0188,
+      "flags": 1,
+      "texture": "netherrack"
+    },
+    {
+      "id": "minecraft:noteblock",
+      "srgb": [
+        89,
+        59,
+        41
+      ],
+      "variance": 0.0457,
+      "flags": 1,
+      "texture": "note_block"
+    },
+    {
+      "id": "minecraft:oak_planks",
+      "srgb": [
+        162,
+        131,
+        79
+      ],
+      "variance": 0.0883,
+      "flags": 1,
+      "texture": "oak_planks"
+    },
+    {
+      "id": "minecraft:obsidian",
+      "srgb": [
+        15,
+        11,
+        25
+      ],
+      "variance": 0.0086,
+      "flags": 1,
+      "texture": "obsidian"
+    },
+    {
+      "id": "minecraft:orange_concrete",
+      "srgb": [
+        224,
+        97,
+        1
+      ],
+      "variance": 0.003,
+      "flags": 1,
+      "texture": "orange_concrete"
+    },
+    {
+      "id": "minecraft:orange_concrete_powder",
+      "srgb": [
+        227,
+        132,
+        32
+      ],
+      "variance": 0.0442,
+      "flags": 1,
+      "texture": "orange_concrete_powder"
+    },
+    {
+      "id": "minecraft:orange_stained_glass",
+      "srgb": [
+        216,
+        127,
+        51
+      ],
+      "variance": 0.0,
+      "flags": 1,
+      "texture": "orange_stained_glass"
+    },
+    {
+      "id": "minecraft:orange_terracotta",
+      "srgb": [
+        162,
+        84,
+        38
+      ],
+      "variance": 0.0059,
+      "flags": 1,
+      "texture": "orange_terracotta"
+    },
+    {
+      "id": "minecraft:orange_wool",
+      "srgb": [
+        241,
+        118,
+        20
+      ],
+      "variance": 0.0464,
+      "flags": 1,
+      "texture": "orange_wool"
+    },
+    {
+      "id": "minecraft:packed_ice",
+      "srgb": [
+        142,
+        180,
+        250
+      ],
+      "variance": 0.0644,
+      "flags": 1,
+      "texture": "packed_ice"
+    },
+    {
+      "id": "minecraft:pink_concrete",
+      "srgb": [
+        214,
+        101,
+        143
+      ],
+      "variance": 0.003,
+      "flags": 1,
+      "texture": "pink_concrete"
+    },
+    {
+      "id": "minecraft:pink_concrete_powder",
+      "srgb": [
+        229,
+        153,
+        181
+      ],
+      "variance": 0.0739,
+      "flags": 1,
+      "texture": "pink_concrete_powder"
+    },
+    {
+      "id": "minecraft:pink_stained_glass",
+      "srgb": [
+        242,
+        127,
+        165
+      ],
+      "variance": 0.0,
+      "flags": 1,
+      "texture": "pink_stained_glass"
+    },
+    {
+      "id": "minecraft:pink_terracotta",
+      "srgb": [
+        162,
+        78,
+        79
+      ],
+      "variance": 0.006,
+      "flags": 1,
+      "texture": "pink_terracotta"
+    },
+    {
+      "id": "minecraft:pink_wool",
+      "srgb": [
+        238,
+        141,
+        172
+      ],
+      "variance": 0.0848,
+      "flags": 1,
+      "texture": "pink_wool"
+    },
+    {
+      "id": "minecraft:polished_andesite",
+      "srgb": [
+        132,
+        135,
+        134
+      ],
+      "variance": 0.0841,
+      "flags": 1,
+      "texture": "polished_andesite"
+    },
+    {
+      "id": "minecraft:polished_blackstone",
+      "srgb": [
+        53,
+        49,
+        57
+      ],
+      "variance": 0.0185,
+      "flags": 1,
+      "texture": "polished_blackstone"
+    },
+    {
+      "id": "minecraft:polished_blackstone_bricks",
+      "srgb": [
+        48,
+        43,
+        50
+      ],
+      "variance": 0.0189,
+      "flags": 1,
+      "texture": "polished_blackstone_bricks"
+    },
+    {
+      "id": "minecraft:polished_deepslate",
+      "srgb": [
+        72,
+        73,
+        73
+      ],
+      "variance": 0.0374,
+      "flags": 1,
+      "texture": "polished_deepslate"
+    },
+    {
+      "id": "minecraft:polished_diorite",
+      "srgb": [
+        193,
+        193,
+        195
+      ],
+      "variance": 0.1775,
+      "flags": 1,
+      "texture": "polished_diorite"
+    },
+    {
+      "id": "minecraft:polished_granite",
+      "srgb": [
+        154,
+        107,
+        89
+      ],
+      "variance": 0.0705,
+      "flags": 1,
+      "texture": "polished_granite"
+    },
+    {
+      "id": "minecraft:prismarine",
+      "srgb": [
+        99,
+        156,
+        151
+      ],
+      "variance": 0.1277,
+      "flags": 1,
+      "texture": "prismarine"
+    },
+    {
+      "id": "minecraft:prismarine_bricks",
+      "srgb": [
+        99,
+        172,
+        158
+      ],
+      "variance": 0.102,
+      "flags": 1,
+      "texture": "prismarine_bricks"
+    },
+    {
+      "id": "minecraft:purple_concrete",
+      "srgb": [
+        100,
+        32,
+        156
+      ],
+      "variance": 0.0009,
+      "flags": 1,
+      "texture": "purple_concrete"
+    },
+    {
+      "id": "minecraft:purple_concrete_powder",
+      "srgb": [
+        132,
+        56,
+        178
+      ],
+      "variance": 0.0151,
+      "flags": 1,
+      "texture": "purple_concrete_powder"
+    },
+    {
+      "id": "minecraft:purple_stained_glass",
+      "srgb": [
+        127,
+        63,
+        178
+      ],
+      "variance": 0.0,
+      "flags": 1,
+      "texture": "purple_stained_glass"
+    },
+    {
+      "id": "minecraft:purple_terracotta",
+      "srgb": [
+        118,
+        70,
+        86
+      ],
+      "variance": 0.0047,
+      "flags": 1,
+      "texture": "purple_terracotta"
+    },
+    {
+      "id": "minecraft:purple_wool",
+      "srgb": [
+        122,
+        42,
+        173
+      ],
+      "variance": 0.0226,
+      "flags": 1,
+      "texture": "purple_wool"
+    },
+    {
+      "id": "minecraft:purpur_block",
+      "srgb": [
+        170,
+        126,
+        170
+      ],
+      "variance": 0.0763,
+      "flags": 1,
+      "texture": "purpur_block"
+    },
+    {
+      "id": "minecraft:quartz_bricks",
+      "srgb": [
+        235,
+        229,
+        222
+      ],
+      "variance": 0.0524,
+      "flags": 1,
+      "texture": "quartz_bricks"
+    },
+    {
+      "id": "minecraft:quartz_ore",
+      "srgb": [
+        118,
+        66,
+        62
+      ],
+      "variance": 0.1825,
+      "flags": 1,
+      "texture": "nether_quartz_ore"
+    },
+    {
+      "id": "minecraft:raw_copper_block",
+      "srgb": [
+        154,
+        106,
+        79
+      ],
+      "variance": 0.0947,
+      "flags": 1,
+      "texture": "raw_copper_block"
+    },
+    {
+      "id": "minecraft:raw_gold_block",
+      "srgb": [
+        222,
+        169,
+        47
+      ],
+      "variance": 0.2242,
+      "flags": 1,
+      "texture": "raw_gold_block"
+    },
+    {
+      "id": "minecraft:raw_iron_block",
+      "srgb": [
+        166,
+        136,
+        107
+      ],
+      "variance": 0.1689,
+      "flags": 1,
+      "texture": "raw_iron_block"
+    },
+    {
+      "id": "minecraft:red_concrete",
+      "srgb": [
+        142,
+        33,
+        33
+      ],
+      "variance": 0.0011,
+      "flags": 1,
+      "texture": "red_concrete"
+    },
+    {
+      "id": "minecraft:red_concrete_powder",
+      "srgb": [
+        168,
+        54,
+        51
+      ],
+      "variance": 0.0165,
+      "flags": 1,
+      "texture": "red_concrete_powder"
+    },
+    {
+      "id": "minecraft:red_mushroom_block",
+      "srgb": [
+        200,
+        47,
+        45
+      ],
+      "variance": 0.0877,
+      "flags": 1,
+      "texture": "red_mushroom_block"
+    },
+    {
+      "id": "minecraft:red_nether_brick",
+      "srgb": [
+        70,
+        7,
+        9
+      ],
+      "variance": 0.0116,
+      "flags": 1,
+      "texture": "red_nether_bricks"
+    },
+    {
+      "id": "minecraft:red_sand",
+      "srgb": [
+        191,
+        103,
+        33
+      ],
+      "variance": 0.0281,
+      "flags": 1,
+      "texture": "red_sand"
+    },
+    {
+      "id": "minecraft:red_stained_glass",
+      "srgb": [
+        153,
+        51,
+        51
+      ],
+      "variance": 0.0,
+      "flags": 1,
+      "texture": "red_stained_glass"
+    },
+    {
+      "id": "minecraft:red_terracotta",
+      "srgb": [
+        143,
+        61,
+        47
+      ],
+      "variance": 0.0045,
+      "flags": 1,
+      "texture": "red_terracotta"
+    },
+    {
+      "id": "minecraft:red_wool",
+      "srgb": [
+        161,
+        39,
+        35
+      ],
+      "variance": 0.0159,
+      "flags": 1,
+      "texture": "red_wool"
+    },
+    {
+      "id": "minecraft:redstone_block",
+      "srgb": [
+        176,
+        25,
+        5
+      ],
+      "variance": 0.052,
+      "flags": 1,
+      "texture": "redstone_block"
+    },
+    {
+      "id": "minecraft:redstone_lamp",
+      "srgb": [
+        95,
+        55,
+        30
+      ],
+      "variance": 0.0571,
+      "flags": 1,
+      "texture": "redstone_lamp"
+    },
+    {
+      "id": "minecraft:redstone_ore",
+      "srgb": [
+        140,
+        110,
+        110
+      ],
+      "variance": 0.0628,
+      "flags": 1,
+      "texture": "redstone_ore"
+    },
+    {
+      "id": "minecraft:sand",
+      "srgb": [
+        219,
+        207,
+        163
+      ],
+      "variance": 0.0659,
+      "flags": 1,
+      "texture": "sand"
+    },
+    {
+      "id": "minecraft:sea_lantern",
+      "srgb": [
+        172,
+        200,
+        190
+      ],
+      "variance": 0.2459,
+      "flags": 1,
+      "texture": "sea_lantern"
+    },
+    {
+      "id": "minecraft:shroomlight",
+      "srgb": [
+        241,
+        147,
+        71
+      ],
+      "variance": 0.1908,
+      "flags": 1,
+      "texture": "shroomlight"
+    },
+    {
+      "id": "minecraft:smooth_basalt",
+      "srgb": [
+        73,
+        72,
+        78
+      ],
+      "variance": 0.0305,
+      "flags": 1,
+      "texture": "smooth_basalt"
+    },
+    {
+      "id": "minecraft:smooth_quartz",
+      "srgb": [
+        237,
+        230,
+        224
+      ],
+      "variance": 0.0235,
+      "flags": 1,
+      "texture": "quartz_block_bottom"
+    },
+    {
+      "id": "minecraft:smooth_red_sandstone",
+      "srgb": [
+        181,
+        98,
+        31
+      ],
+      "variance": 0.0196,
+      "flags": 1,
+      "texture": "red_sandstone_top"
+    },
+    {
+      "id": "minecraft:smooth_sandstone",
+      "srgb": [
+        224,
+        214,
+        170
+      ],
+      "variance": 0.0406,
+      "flags": 1,
+      "texture": "sandstone_top"
+    },
+    {
+      "id": "minecraft:smooth_stone",
+      "srgb": [
+        159,
+        159,
+        159
+      ],
+      "variance": 0.0788,
+      "flags": 1,
+      "texture": "smooth_stone"
+    },
+    {
+      "id": "minecraft:snow",
+      "srgb": [
+        249,
+        254,
+        254
+      ],
+      "variance": 0.0168,
+      "flags": 1,
+      "texture": "snow"
+    },
+    {
+      "id": "minecraft:soul_sand",
+      "srgb": [
+        81,
+        62,
+        51
+      ],
+      "variance": 0.0295,
+      "flags": 1,
+      "texture": "soul_sand"
+    },
+    {
+      "id": "minecraft:soul_soil",
+      "srgb": [
+        76,
+        58,
+        47
+      ],
+      "variance": 0.0212,
+      "flags": 1,
+      "texture": "soul_soil"
+    },
+    {
+      "id": "minecraft:sponge",
+      "srgb": [
+        196,
+        192,
+        75
+      ],
+      "variance": 0.1216,
+      "flags": 1,
+      "texture": "sponge"
+    },
+    {
+      "id": "minecraft:spruce_planks",
+      "srgb": [
+        115,
+        85,
+        49
+      ],
+      "variance": 0.0325,
+      "flags": 1,
+      "texture": "spruce_planks"
+    },
+    {
+      "id": "minecraft:stone",
+      "srgb": [
+        126,
+        126,
+        126
+      ],
+      "variance": 0.0388,
+      "flags": 1,
+      "texture": "stone"
+    },
+    {
+      "id": "minecraft:stone_bricks",
+      "srgb": [
+        122,
+        122,
+        122
+      ],
+      "variance": 0.0641,
+      "flags": 1,
+      "texture": "stone_bricks"
+    },
+    {
+      "id": "minecraft:tinted_glass",
+      "srgb": [
+        47,
+        34,
+        52
+      ],
+      "variance": 0.005,
+      "flags": 1,
+      "texture": "tinted_glass"
+    },
+    {
+      "id": "minecraft:tube_coral_block",
+      "srgb": [
+        49,
+        87,
+        207
+      ],
+      "variance": 0.0524,
+      "flags": 1,
+      "texture": "tube_coral_block"
+    },
+    {
+      "id": "minecraft:tuff",
+      "srgb": [
+        108,
+        109,
+        103
+      ],
+      "variance": 0.0642,
+      "flags": 1,
+      "texture": "tuff"
+    },
+    {
+      "id": "minecraft:warped_planks",
+      "srgb": [
+        43,
+        105,
+        99
+      ],
+      "variance": 0.0638,
+      "flags": 1,
+      "texture": "warped_planks"
+    },
+    {
+      "id": "minecraft:warped_wart_block",
+      "srgb": [
+        23,
+        120,
+        121
+      ],
+      "variance": 0.051,
+      "flags": 1,
+      "texture": "warped_wart_block"
+    },
+    {
+      "id": "minecraft:waxed_copper",
+      "srgb": [
+        192,
+        108,
+        80
+      ],
+      "variance": 0.0661,
+      "flags": 1,
+      "texture": "copper_block"
+    },
+    {
+      "id": "minecraft:waxed_cut_copper",
+      "srgb": [
+        191,
+        107,
+        81
+      ],
+      "variance": 0.0747,
+      "flags": 1,
+      "texture": "cut_copper"
+    },
+    {
+      "id": "minecraft:waxed_exposed_copper",
+      "srgb": [
+        161,
+        126,
+        104
+      ],
+      "variance": 0.0527,
+      "flags": 1,
+      "texture": "exposed_copper"
+    },
+    {
+      "id": "minecraft:waxed_exposed_cut_copper",
+      "srgb": [
+        155,
+        122,
+        101
+      ],
+      "variance": 0.0605,
+      "flags": 1,
+      "texture": "exposed_cut_copper"
+    },
+    {
+      "id": "minecraft:waxed_oxidized_copper",
+      "srgb": [
+        82,
+        163,
+        133
+      ],
+      "variance": 0.0894,
+      "flags": 1,
+      "texture": "oxidized_copper"
+    },
+    {
+      "id": "minecraft:waxed_oxidized_cut_copper",
+      "srgb": [
+        80,
+        154,
+        126
+      ],
+      "variance": 0.1017,
+      "flags": 1,
+      "texture": "oxidized_cut_copper"
+    },
+    {
+      "id": "minecraft:waxed_weathered_copper",
+      "srgb": [
+        108,
+        153,
+        110
+      ],
+      "variance": 0.0696,
+      "flags": 1,
+      "texture": "weathered_copper"
+    },
+    {
+      "id": "minecraft:waxed_weathered_cut_copper",
+      "srgb": [
+        109,
+        145,
+        108
+      ],
+      "variance": 0.0773,
+      "flags": 1,
+      "texture": "weathered_cut_copper"
+    },
+    {
+      "id": "minecraft:wet_sponge",
+      "srgb": [
+        171,
+        181,
+        70
+      ],
+      "variance": 0.1092,
+      "flags": 1,
+      "texture": "wet_sponge"
+    },
+    {
+      "id": "minecraft:white_concrete",
+      "srgb": [
+        207,
+        213,
+        214
+      ],
+      "variance": 0.0056,
+      "flags": 1,
+      "texture": "white_concrete"
+    },
+    {
+      "id": "minecraft:white_concrete_powder",
+      "srgb": [
+        226,
+        227,
+        228
+      ],
+      "variance": 0.0634,
+      "flags": 1,
+      "texture": "white_concrete_powder"
+    },
+    {
+      "id": "minecraft:white_stained_glass",
+      "srgb": [
+        255,
+        255,
+        255
+      ],
+      "variance": 0.0,
+      "flags": 1,
+      "texture": "white_stained_glass"
+    },
+    {
+      "id": "minecraft:white_terracotta",
+      "srgb": [
+        210,
+        178,
+        161
+      ],
+      "variance": 0.0129,
+      "flags": 1,
+      "texture": "white_terracotta"
+    },
+    {
+      "id": "minecraft:white_wool",
+      "srgb": [
+        234,
+        236,
+        237
+      ],
+      "variance": 0.0999,
+      "flags": 1,
+      "texture": "white_wool"
+    },
+    {
+      "id": "minecraft:yellow_concrete",
+      "srgb": [
+        241,
+        175,
+        21
+      ],
+      "variance": 0.0056,
+      "flags": 1,
+      "texture": "yellow_concrete"
+    },
+    {
+      "id": "minecraft:yellow_concrete_powder",
+      "srgb": [
+        233,
+        199,
+        55
+      ],
+      "variance": 0.0544,
+      "flags": 1,
+      "texture": "yellow_concrete_powder"
+    },
+    {
+      "id": "minecraft:yellow_stained_glass",
+      "srgb": [
+        229,
+        229,
+        51
+      ],
+      "variance": 0.0,
+      "flags": 1,
+      "texture": "yellow_stained_glass"
+    },
+    {
+      "id": "minecraft:yellow_terracotta",
+      "srgb": [
+        186,
+        133,
+        35
+      ],
+      "variance": 0.0093,
+      "flags": 1,
+      "texture": "yellow_terracotta"
+    },
+    {
+      "id": "minecraft:yellow_wool",
+      "srgb": [
+        249,
+        198,
+        40
+      ],
+      "variance": 0.0629,
+      "flags": 1,
+      "texture": "yellow_wool"
+    }
+  ],
+  "skippedAliases": []
+}
