@@ -28,7 +28,7 @@
 - `python3 -m pytest`: **132 passed**.
 - Two local preview builds: identical **72086 bytes**, SHA-256 `6ee02a601252247c6aec2c822f2673bd207945940db1e66973ed894dfa92434f`.
 - Palette: 221 entries, target 500, shortfall 279; file SHA-256 `8755595529a9d64571e102b36f30d0a64e5fb4b950a1dd6a09cdb1aa6850f476`; entries SHA-256 `c7f6ff8c67e53f667476c4bf5f523638ffaf03e76c8b9e195f08596aafa81b71`; reconstructed sRGB matches `source_measurements.json` for all 221.
-- Phase 3 CI/BDS: **NOT YET OBSERVED**; never claim a pass without an observed run ID/status in `TEST_RESULTS.md`.
+- Phase 3 CI/BDS: PASSED on `phase-3` runs [52210782696](https://github.com/AgentNex/Prism-Sculpt/actions/runs/52210782696) (pre-review `c6033e7`) and [52212254966](https://github.com/AgentNex/Prism-Sculpt/actions/runs/52212254966) (review-fix `fb3c2f7`, artifact SHA-256 `6ee02a60…434f`), plus `main` run [52212260426](https://github.com/AgentNex/Prism-Sculpt/actions/runs/52212260426). BDS logs show the Phase 3 marker and registry `221 colour verified, 1286 color_unverified`.
 
 ## Playtests
 
